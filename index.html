@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f172a">
+<title>Beleggingssimulator</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<style>
+:root{
+  --bg:#f2f5f9; --card:#ffffff; --ink:#0f172a; --mut:#5b6b7f; --line:#e2e8f0;
+  --degiro:#003a7d; --ibkr:#b0181f; --totaal:#1b5e4b;
+  --c-ing:#2563eb; --c-huis:#d97706; --c-wacht:#0d9488; --c-waarde:#7c3aed; --c-onder:#8b96a5;
+  --ok:#15803d; --err:#b91c1c; --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 14px 60px}
+header.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:6px 2px 14px}
+header.top h1{font-size:1.45rem;margin:0;letter-spacing:-.01em}
+header.top .sub{color:var(--mut);font-size:.95rem}
+.badge{display:inline-block;font-size:.78rem;background:#eef2ff;color:#3730a3;border-radius:999px;padding:2px 10px;font-weight:600}
+.tabs{display:flex;gap:8px;margin:4px 0 16px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 18px;font-size:1rem;font-weight:600;cursor:pointer;transition:.15s}
+.tab.active{color:#fff;border-color:transparent}
+.tab[data-view="degiro"].active{background:var(--degiro)}
+.tab[data-view="ibkr"].active{background:var(--ibkr)}
+.tab[data-view="totaal"].active{background:var(--totaal)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card h2{font-size:1.05rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .hint{font-weight:400;font-size:.82rem;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.stat .lbl{font-size:.8rem;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat .val{font-size:1.5rem;font-weight:750;margin-top:2px;letter-spacing:-.01em}
+.stat .sub{font-size:.8rem;color:var(--mut);margin-top:2px}
+.stat .ico{float:right;font-size:1.25rem;margin-left:6px;opacity:.9}
+.stat.pos .val{color:var(--ok)} .stat.neg .val{color:var(--err)}
+.stat.ing .val{color:var(--c-ing)} .stat.huis .val{color:var(--c-huis)} .stat.wacht .val{color:var(--c-wacht)} .stat.waarde .val{color:var(--c-waarde)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:.8rem;font-weight:600;color:var(--mut)}
+input[type=number],input[type=text],select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;min-width:0;width:100%}
+input:focus,select:focus{outline:2px solid #93c5fd;border-color:#60a5fa}
+button.btn{font:inherit;font-weight:650;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;transition:.15s}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:#1d4ed8;color:#fff} button.primary:not(:disabled):hover{background:#1e40af}
+button.ghost{background:#eef2f7;color:#334155} button.ghost:hover{background:#e2e8f0}
+button.danger{background:var(--ibkr);color:#fff} button.danger:not(:disabled):hover{background:#8f141a}
+.msg{border-radius:10px;padding:10px 12px;font-size:.92rem;margin-top:10px}
+.msg.ok{background:#ecfdf5;color:#065f46} .msg.err{background:#fef2f2;color:#991b1b} .msg.info{background:#eff6ff;color:#1e40af}
+.zoekwrap{position:relative}
+.zoekres{position:absolute;z-index:30;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.14);max-height:300px;overflow:auto;display:none}
+.zoekres .it{padding:10px 12px;cursor:pointer;border-bottom:1px solid #f1f5f9}
+.zoekres .it:hover,.zoekres .it.sel{background:#eff6ff}
+.zoekres .it .nm{font-weight:600;font-size:.93rem}
+.zoekres .it .mt{font-size:.8rem;color:var(--mut)}
+.preview{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
+.preview td{padding:5px 4px;border-bottom:1px dashed var(--line)}
+.preview td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.preview tr.tot td{font-weight:750;border-bottom:0;border-top:2px solid var(--line);font-size:1.05rem}
+.preview td .u{color:var(--mut);font-size:.8rem}
+.koers{font-size:.92rem;color:var(--mut);margin-top:8px}
+.koers b{color:var(--ink)}
+details.port{border:1px solid var(--line);border-radius:var(--r);background:#fff;margin-bottom:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+details.port summary{cursor:pointer;padding:15px 16px;font-weight:700;font-size:1.05rem;list-style:none;display:flex;align-items:center;gap:8px}
+details.port summary::-webkit-details-marker{display:none}
+details.port summary .arw{margin-left:auto;transition:.2s;color:var(--mut)}
+details.port[open] summary .arw{transform:rotate(180deg)}
+.portbody{padding:0 16px 16px}
+.ptab{width:100%;border-collapse:collapse;font-size:.93rem}
+.ptab th{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);text-align:right;padding:8px 6px;border-bottom:2px solid var(--line)}
+.ptab th:first-child{text-align:left}
+.ptab td{padding:9px 6px;border-bottom:1px solid #f1f5f9;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ptab td:first-child{text-align:left;white-space:normal}
+.ptab .sym{font-weight:700}
+.ptab .nm{color:var(--mut);font-size:.8rem}
+.ptab .pos{color:var(--ok)} .ptab .neg{color:var(--err)}
+.ptab tr.totrow td{font-weight:750;border-top:2px solid var(--line);border-bottom:0}
+.leeg{color:var(--mut);font-size:.92rem;padding:8px 0}
+.chartwrap{position:relative}
+canvas#chart{width:100%;height:320px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.83rem;color:var(--mut)}
+.legend .li{display:flex;align-items:center;gap:6px}
+.legend .sw{width:14px;height:4px;border-radius:2px;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:#0f172aee;color:#fff;border-radius:10px;padding:8px 11px;font-size:.8rem;display:none;z-index:5;min-width:170px}
+.tip b{display:block;margin-bottom:3px}
+.tip .r{display:flex;justify-content:space-between;gap:12px}
+.tip .r i{font-style:normal;opacity:.75}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+footer{color:var(--mut);font-size:.82rem;margin-top:8px}
+footer details{margin-top:8px}
+footer summary{cursor:pointer;font-weight:600;color:#475569}
+footer table{border-collapse:collapse;font-size:.85rem;margin-top:8px}
+footer td{padding:4px 10px 4px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 20px;border-radius:12px;font-size:.95rem;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:99;max-width:92vw;text-align:center}
+.kopengrid{display:grid;grid-template-columns:minmax(220px,2fr) minmax(120px,1fr) minmax(120px,1fr) auto auto;gap:10px;align-items:end}
+select.holding{width:100%}
+.chip{display:inline-block;font-size:.75rem;background:#f1f5f9;color:#475569;border-radius:999px;padding:2px 10px;font-weight:600}
+.note{font-size:.83rem;color:var(--mut)}
+@media (max-width:760px){
+  .stats{grid-template-columns:1fr 1fr}
+  .kopengrid{grid-template-columns:1fr 1fr}
+  .kopengrid .full{grid-column:1/-1}
+  .grid2{grid-template-columns:1fr}
+  canvas#chart{height:240px}
+  .ptab,.ptab tbody,.ptab tr,.ptab td,.ptab th{display:block}
+  .ptab thead{display:none}
+  .ptab tr{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px;background:#fbfdff}
+  .ptab td{border:0;text-align:left;padding:3px 2px;display:flex;justify-content:space-between;gap:14px}
+  .ptab td::before{content:attr(data-l);color:var(--mut);font-size:.78rem;font-weight:600;text-align:left}
+  .ptab td:first-child{padding-bottom:6px}
+  .ptab tr.totrow td{border-top:0}
+  input,select,button.btn{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>📈 Beleggingssimulator</h1>
+  <span class="badge">MONOPOLIEGELD</span>
+  <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-view="degiro">DEGIRO</button>
+  <button class="tab" data-view="ibkr">IBKR</button>
+  <button class="tab" data-view="totaal">Totaal</button>
+</nav>
+
+<div class="stats" id="stats"></div>
+
+<div class="card" id="stortcard">
+  <h2>💶 Geld storten <span class="hint">komt na 2 werkdagen beschikbaar in de wacht</span></h2>
+  <div class="row">
+    <div class="fld" style="flex:1;min-width:180px">
+      <label for="stortBedrag">Bedrag (€)</label>
+      <input type="number" id="stortBedrag" min="1" step="0.01" placeholder="bijv. 500">
+    </div>
+    <button class="btn primary" id="stortBtn">Storten</button>
+  </div>
+  <div id="stortMsg"></div>
+</div>
+
+<div class="card">
+  <h2>📊 Vermogen door de tijd</h2>
+  <div class="chartwrap">
+    <canvas id="chart" height="320"></canvas>
+    <div class="tip" id="chartTip"></div>
+  </div>
+  <div class="legend" id="legend"></div>
+</div>
+
+<details class="port" open id="portdet">
+  <summary>🗂️ Huidige beleggingen <span class="chip" id="portCount"></span><span class="arw">▾</span></summary>
+  <div class="portbody" id="portbody"></div>
+</details>
+
+<div class="card" id="kopencard">
+  <h2>🛒 Effect kopen <span class="hint" id="kKanaal"></span></h2>
+  <div class="kopengrid">
+    <div class="fld full">
+      <label for="kZoek">Zoek effect (aandeel, ETF of fonds)</label>
+      <div class="zoekwrap">
+        <input type="text" id="kZoek" placeholder="bijv. VWRL, Apple, ASML.AS…" autocomplete="off">
+        <div class="zoekres" id="kZoekres"></div>
+      </div>
+    </div>
+    <div class="fld">
+      <label for="kAantal">Aantal</label>
+      <input type="number" id="kAantal" min="0" step="1" placeholder="0">
+    </div>
+    <div class="fld"><label>&nbsp;</label><div class="koers" id="kPrijs">—</div></div>
+    <button class="btn primary" id="kDoe">Kopen</button>
+    <button class="btn ghost" id="kReset">Reset</button>
+  </div>
+  <div id="kPreview"></div>
+</div>
+
+<div class="card" id="verkoopcard">
+  <h2>💰 Effect verkopen <span class="hint" id="vKanaal"></span></h2>
+  <div class="kopengrid">
+    <div class="fld full">
+      <label for="vEffect">Kies uit je bezit</label>
+      <select class="holding" id="vEffect"></select>
+    </div>
+    <div class="fld">
+      <label for="vAantal">Aantal</label>
+      <input type="number" id="vAantal" min="0" step="1" placeholder="0">
+    </div>
+    <div class="fld"><label>&nbsp;</label><div class="koers" id="vPrijs">—</div></div>
+    <button class="btn danger" id="vDoe">Verkopen</button>
+    <button class="btn ghost" id="vReset">Reset</button>
+  </div>
+  <div id="vPreview"></div>
+</div>
+
+<div class="card" id="kieskanaal" style="display:none">
+  <h2>ℹ️ Kies hierboven een kanaal</h2>
+  <p class="note" style="margin:0">Storten, kopen en verkopen gebeuren per kanaal (DEGIRO of IBKR). In het tabblad Totaal zie je de optelsom.</p>
+</div>
+
+<footer>
+  Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd; koersen wijzigen alleen als deze pagina open is.
+  <details>
+    <summary>Kostenmodel &amp; vereenvoudigingen</summary>
+    <table>
+      <tr><td><b>DEGIRO</b></td><td>Commissie per beurs: Euronext Amsterdam/Brussel €2 + €1 handling · VS/Canada €1 + €1 · Xetra, Londen, Parijs, Milaan, Madrid, Zwitserland €3,90 + €1 · Frankfurt, Tokio, Hongkong, Singapore, Australië €5 + €1 · ETF op Tradegate (Kernselectie-aanname) €0 + €1. Valuta-omrekening (AutoFX) 0,25%. Aansluitkosten €2,50 per kalenderjaar per beurs buiten Euronext Amsterdam/Brussel en Tradegate, bij de eerste transactie in rekening gebracht. Geen rente op geld in de wacht. Geen fracties.</td></tr>
+      <tr><td><b>IBKR</b></td><td>Tiered-commissie: 0,05% per order, min. €1,25, max. €29, plus geschatte beurskosten per beurs (bijv. €0,15 Xetra, €1,30 Euronext). Valuta-omrekening (automatisch) 0,03%. Rente 2,0% per jaar over het deel van de wacht boven €10.000, dagelijks bijgeschreven. Fracties toegestaan.</td></tr>
+      <tr><td><b>Beide</b></td><td>Storten is gratis. Stortingen staan 2 werkdagen onderweg. Dividenden worden op de ex-dividenddatum bijgeschreven (bruto, in euro's omgerekend tegen de actuele koers, minus valutakosten). Dividendbeloning wordt niet gesimuleerd. Koersen van fondsen zonder beursnotering kunnen ontbreken.</td></tr>
+    </table>
+  </details>
+</footer>
+</div>
+
+<script>
+'use strict';
+/* ================= CONFIG ================= */
+var SUPABASE_URL='https://gspuzicxsgrywnuwdttv.supabase.co';
+var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzcHV6aWN4c2dyeXdudXdkdHR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyNDU2NzUsImV4cCI6MjEwNzgyMTY3NX0.qJr5JX-eN4tYCUUO_fUzKCM6F3XOefNOjwlRYxP-R4g';
+var RELAY_URL=SUPABASE_URL+'/functions/v1/belegsim-3f7a1d92';
+var RELAY_KEY='b3f9e2a7c5d14f68a0e9c2b4';
+var SETTLE_DAYS=2;
+var CH={
+  degiro:{label:'DEGIRO',fxPct:0.0025,fractional:false,interest:null},
+  ibkr:{label:'IBKR',fxPct:0.0003,fractional:true,interest:{rate:0.02,threshold:10000}}
+};
+var KLEUR={degiro:'#003a7d',ibkr:'#b0181f'};
+
+/* ================= STATE ================= */
+var events=[], history=[], quotes={}, rates={EUR:1}, view='degiro';
+var buySel=null, sellQty={}, lastFullQuote=0, lastSnapTs=0, quoteBusy=false;
+var chartSeries=[], chartHover=null;
+
+/* ================= HELPERS ================= */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(x){var n=parseFloat(x);return isFinite(n)?n:0}
+function fmtE(x){return new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(x||0)}
+function fmtE0(x){return new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(x||0)}
+function fmtC(x,c){return new Intl.NumberFormat('nl-NL',{style:'currency',currency:(c||'EUR')==='X'?'USD':(c||'EUR')}).format(x||0)}
+function fmtN(x){return new Intl.NumberFormat('nl-NL',{maximumFractionDigits:4}).format(x||0)}
+function fmtT(ts){return new Date(ts).toLocaleString('nl-NL',{day:'1-digit',month:'short',hour:'2-digit',minute:'2-digit'})}
+function fmtPct(x){return (x>=0?'+':'')+new Intl.NumberFormat('nl-NL',{maximumFractionDigits:1}).format(x)+'%'}
+function r2(x){return Math.round((x+Number.EPSILON)*100)/100}
+function r6(x){return Math.round((x+Number.EPSILON)*1e6)/1e6}
+function addBusinessDays(d,n){var dt=new Date(d),a=0;while(a<n){dt.setDate(dt.getDate()+1);var w=dt.getDay();if(w!==0&&w!==6)a++;}return dt}
+function debounce(fn,ms){var t;return function(){clearTimeout(t);var a=arguments,c=this;t=setTimeout(function(){fn.apply(c,a)},ms)}}
+function toast(msg,ok){var t=document.createElement('div');t.className='toast';t.textContent=msg;if(ok===false)t.style.background='#7f1d1d';document.body.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(function(){t.remove()},400)},3400)}
+function setMsg(id,kind,txt){$(id).innerHTML=txt?'<div class="msg '+kind+'">'+txt+'</div>':''}
+
+/* ================= SUPABASE REST ================= */
+function sbHeaders(){return{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'}}
+async function sbGet(table,qs){
+  var r=await fetch(SUPABASE_URL+'/rest/v1/'+table+'?'+qs,{headers:sbHeaders()});
+  if(!r.ok)throw new Error('database onbereikbaar ('+r.status+')');
+  return r.json();
+}
+async function sbInsert(table,rows){
+  var r=await fetch(SUPABASE_URL+'/rest/v1/'+table,{method:'POST',headers:Object.assign(sbHeaders(),{'Prefer':'return=representation'}),body:JSON.stringify(rows)});
+  if(!r.ok)throw new Error('opslaan mislukt ('+r.status+')');
+  return r.json();
+}
+async function loadEvents(){events=await sbGet('belegsim_events','select=*&order=ts.asc')}
+async function loadHistory(){try{history=await sbGet('belegsim_history','select=*&order=ts.asc')}catch(e){history=[]}}
+
+/* ================= KOSTENMODEL ================= */
+function exGroup(ex){
+  var e=(ex||'').toLowerCase();
+  if(e.indexOf('amsterdam')>=0||e.indexOf('brussel')>=0||e.indexOf('brussels')>=0)return'euronext_nl';
+  if(/nasdaq|nyse|arca|bats|cboe|iex|amex|nyse american/.test(e))return'us';
+  if(e.indexOf('toronto')>=0)return'ca';
+  if(e.indexOf('xetra')>=0)return'xetra';
+  if(e.indexOf('tradegate')>=0)return'tradegate';
+  if(e.indexOf('frankfurt')>=0||e.indexOf('börse')>=0||e.indexOf('boerse')>=0)return'frankfurt';
+  if(e.indexOf('london')>=0)return'lse';
+  if(/paris|lisbon|milan|madrid|swiss|oslo|vienna|copenhagen|stockholm|helsinki/.test(e))return'other_eu';
+  if(/tokyo|hong|singapore|sydney|asx|australia|korea|india|shanghai|taiwan/.test(e))return'asia';
+  return'other';
+}
+var DG_COMM={euronext_nl:2,us:1,ca:1,xetra:3.90,frankfurt:5,lse:3.90,other_eu:3.90,asia:5,other:3.90};
+var IB_EXCH={euronext_nl:1.30,us:0.35,ca:0.50,xetra:0.15,tradegate:0.30,frankfurt:0.60,lse:0.75,other_eu:1.30,asia:1.50,other:1.00};
+function connectDue(ch,exchange){
+  if(ch!=='degiro')return false;
+  var yr=new Date().getFullYear();
+  var g=exGroup(exchange);
+  if(g==='euronext_nl'||g==='tradegate')return false;
+  return !events.some(function(e){return e.channel===ch&&e.kind==='connectfee'&&e.meta&&e.meta.exchange===exchange&&e.meta.year===yr});
+}
+function calcTrade(ch,side,sym,exchange,ccy,price,qty,isEtf){
+  var rate=ccy==='EUR'?1:(rates[ccy]==null?null:num(rates[ccy]));
+  if(rate==null)return{error:'Geen valutakoers beschikbaar voor '+(ccy||'?')+'; transactie niet mogelijk.'};
+  var valueCcy=price*qty, valueEur=valueCcy*rate;
+  var commission=0,handling=0,exchFee=0,fx=0,connect=0,g=exGroup(exchange);
+  if(ch==='degiro'){
+    if(g==='tradegate'){commission=isEtf?0:3.90;handling=isEtf?1:0;}
+    else{commission=DG_COMM[g];handling=1;}
+    if(ccy!=='EUR')fx=valueEur*CH.degiro.fxPct;
+    if(side==='buy'&&connectDue(ch,exchange))connect=2.50;
+  }else{
+    commission=Math.min(29,Math.max(1.25,valueEur*0.0005));
+    exchFee=IB_EXCH[g]||1.00;
+    if(ccy!=='EUR')fx=valueEur*CH.ibkr.fxPct;
+  }
+  var fees=commission+handling+exchFee+fx+connect;
+  var total=side==='buy'?valueEur+fees:valueEur-fees;
+  return{rate:rate,valueCcy:valueCcy,valueEur:valueEur,commission:commission,handling:handling,exchFee:exchFee,fx:fx,connect:connect,fees:fees,total:total,group:g};
+}
+
+/* ================= BEREKENINGEN ================= */
+function priceEurFor(sym,currency,price,lastKnown){
+  var q=quotes[sym];
+  if(q&&typeof q.price==='number'){
+    var r=currency==='EUR'?1:(rates[currency]==null?null:num(rates[currency]));
+    if(r!=null)return{p:q.price*r,rate:r};
+  }
+  return{p:lastKnown||0,rate:currency==='EUR'?1:0};
+}
+function computeChannel(ch){
+  var now=Date.now();
+  var st={ingelegd:0,huis:0,wacht:0,onderweg:0,holdings:[]};
+  var map={},order=[];
+  var evs=events.filter(function(e){return e.channel===ch});
+  evs.sort(function(a,b){return a.ts<b.ts?-1:(a.ts>b.ts?1:0)});
+  for(var i=0;i<evs.length;i++){
+    var ev=evs[i],amt=num(ev.amount_eur);
+    st.huis+=num(ev.fee_eur);
+    if(ev.kind==='deposit'){
+      st.ingelegd+=amt;
+      var settle=Date.parse((ev.meta&&ev.meta.settleAt)||ev.ts);
+      if(now>=settle)st.wacht+=amt;else st.onderweg+=amt;
+    }else if(ev.kind==='buy'){
+      st.wacht+=amt;
+      var h=map[ev.symbol];
+      if(!h){h=map[ev.symbol]={symbol:ev.symbol,name:ev.name,currency:ev.currency,exchange:(ev.meta&&ev.meta.exchange)||'',qty:0,cost:0,lastEur:num(ev.price)*num(ev.fx_rate),_ch:ch};order.push(ev.symbol)}
+      h.qty=r6(h.qty+num(ev.qty));h.cost+=Math.abs(amt);
+      h.name=ev.name||h.name;h.currency=ev.currency||h.currency;h.exchange=(ev.meta&&ev.meta.exchange)||h.exchange;
+      var pe=num(ev.price)*num(ev.fx_rate);if(pe>0)h.lastEur=pe;
+    }else if(ev.kind==='sell'){
+      st.wacht+=amt;
+      var h2=map[ev.symbol];
+      if(h2){var q2=num(ev.qty),avg=h2.qty>0?h2.cost/h2.qty:0;h2.qty=r6(h2.qty-q2);h2.cost=Math.max(0,h2.cost-avg*q2);if(h2.qty<=1e-6){delete map[ev.symbol];order=order.filter(function(s){return s!==ev.symbol})}}
+    }else{
+      st.wacht+=amt;
+    }
+  }
+  var waarde=0;
+  order.forEach(function(s){
+    var h=map[s];if(!h)return;
+    var pe=priceEurFor(h.symbol,h.currency,null,h.lastEur);
+    var priceEur=(pe.p>0)?pe.p:h.lastEur;
+    h.priceEur=priceEur;h.value=h.qty*priceEur;
+    var q=quotes[h.symbol];
+    h.curPrice=q&&typeof q.price==='number'?q.price:null;
+    waarde+=h.value;
+    st.holdings.push(h);
+  });
+  st.waarde=waarde;
+  return st;
+}
+function qtyAt(ch,symbol,untilSec){
+  var q=0;
+  events.filter(function(e){return e.channel===ch&&e.symbol===symbol&&(e.kind==='buy'||e.kind==='sell')})
+  .forEach(function(e){if(Date.parse(e.ts)/1000<=untilSec)q=r6(q+(e.kind==='buy'?num(e.qty):-num(e.qty)))});
+  return q;
+}
+function availableWacht(st){return st.wacht}
+function states(){
+  var d=computeChannel('degiro'),i=computeChannel('ibkr');
+  var t={ingelegd:d.ingelegd+i.ingelegd,huis:d.huis+i.huis,wacht:d.wacht+i.wacht,onderweg:d.onderweg+i.onderweg,waarde:d.waarde+i.waarde,holdings:d.holdings.concat(i.holdings)};
+  return{degiro:d,ibkr:i,totaal:t};
+}
+
+/* ================= RELAY / KOERSEN ================= */
+async function relay(action,payload){
+  var r=await fetch(RELAY_URL+'?k='+RELAY_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:action},payload||{}))});
+  if(!r.ok)throw new Error('koerendienst onbereikbaar ('+r.status+')');
+  return r.json();
+}
+function neededSymbols(){
+  var syms={},cur={};
+  ['degiro','ibkr'].forEach(function(ch){
+    computeChannel(ch).holdings.forEach(function(h){syms[h.symbol]=1;if(h.currency&&h.currency!=='EUR')cur[h.currency]=1});
+  });
+  Object.keys(quotes).forEach(function(s){});
+  if(buySel){syms[buySel.symbol]=1;if(buySel.currency&&buySel.currency!=='EUR')cur[buySel.currency]=1}
+  var selSell=$('vEffect');
+  return{symbols:Object.keys(syms),currencies:Object.keys(cur)};
+}
+async function refreshQuotes(withDiv){
+  if(quoteBusy)return;quoteBusy=true;
+  try{
+    var nd=neededSymbols();
+    if(buySel&&!nd.symbols.some(function(s){return s===buySel.symbol}))nd.symbols.push(buySel.symbol);
+    if(!nd.symbols.length){quoteBusy=false;return}
+    var res=await relay('quotes',{symbols:nd.symbols,currencies:nd.currencies,div:!!withDiv});
+    Object.keys(res.quotes||{}).forEach(function(s){quotes[s]=res.quotes[s]});
+    Object.keys(res.rates||{}).forEach(function(c){rates[c]=res.rates[c]});
+    if(withDiv){
+      lastFullQuote=Date.now();
+      var divs=await processDividends(res);
+      if(divs>0)await loadEvents();
+    }
+    renderPrices();
+  }catch(e){console.warn('koersen verversen mislukt:',e)}
+  quoteBusy=false;
+}
+async function processDividends(res){
+  var nowSec=Date.now()/1000,inserts=[],done={};
+  events.forEach(function(e){if(e.kind==='dividend')done[e.channel+'|'+e.symbol+'|'+(e.meta?e.meta.exdate:'')]=1});
+  ['degiro','ibkr'].forEach(function(ch){
+    computeChannel(ch).holdings.forEach(function(h){
+      var q=res.quotes&&res.quotes[h.symbol];
+      if(!q||!q.dividends||!q.currency)return;
+      q.dividends.forEach(function(d){
+        if(!d.exdate||d.exdate>nowSec)return;
+        var key=ch+'|'+h.symbol+'|'+d.exdate;
+        if(done[key])return;done[key]=1;
+        var qty=qtyAt(ch,h.symbol,d.exdate);
+        if(qty<=0)return;
+        var rate=q.currency==='EUR'?1:(res.rates&&res.rates[q.currency]==null?null:num(res.rates[q.currency]));
+        if(rate==null)return;
+        var gross=d.amount*qty*rate;
+        var fxfee=q.currency==='EUR'?0:gross*CH[ch].fxPct;
+        inserts.push({channel:ch,kind:'dividend',symbol:h.symbol,name:h.name,qty:qty,price:d.amount,currency:q.currency,fx_rate:rate,amount_eur:r2(gross-fxfee),fee_eur:r2(fxfee),fee_breakdown:{fx:fxfee},meta:{exdate:d.exdate,gross:r2(gross)}});
+      });
+    });
+  });
+  if(inserts.length){
+    await sbInsert('belegsim_events',inserts);
+    toast('Dividend ontvangen: '+inserts.length+' uitkering(en) bijgeschreven',true);
+    return inserts.length;
+  }
+  return 0;
+}
+async function accrueInterest(){
+  var now=Date.now(),inserts=[];
+  ['ibkr'].forEach(function(ch){
+    var evs=events.filter(function(e){return e.channel===ch});
+    if(!evs.length)return;
+    evs.sort(function(a,b){return a.ts<b.ts?-1:1});
+    var lastInt=null,firstTs=Date.parse(evs[0].ts);
+    evs.forEach(function(e){if(e.kind==='interest')lastInt=e});
+    var from=lastInt?Date.parse(lastInt.ts):firstTs;
+    var days=Math.floor((now-from)/86400000);
+    if(days<1)return;
+    var st=computeChannel(ch);
+    var base=Math.max(0,st.wacht-CH[ch].interest.threshold);
+    var amount=base*CH[ch].interest.rate*days/365;
+    if(amount<0.01)return;
+    inserts.push({channel:ch,kind:'interest',symbol:null,name:'Rente op geld in de wacht',qty:null,price:null,currency:'EUR',fx_rate:1,amount_eur:r2(amount),fee_eur:0,fee_breakdown:null,meta:{days:days,base:r2(base)}});
+  });
+  if(inserts.length){await sbInsert('belegsim_events',inserts);await loadEvents()}
+}
+
+/* ================= SNAPSHOT / HISTORIE ================= */
+async function maybeSnapshot(force){
+  try{
+    var latest=0;history.forEach(function(h){latest=Math.max(latest,Date.parse(h.ts))});
+    if(!force&&latest&&Date.now()-latest<30*60*1000)return;
+    var s=states(),ts=new Date().toISOString(),rows=[];
+    ['degiro','ibkr'].forEach(function(ch){var c=s[ch];rows.push({channel:ch,ts:ts,ingelegd:r2(c.ingelegd),huis:r2(c.huis),wacht:r2(c.wacht),onderweg:r2(c.onderweg),waarde:r2(c.waarde)})});
+    await sbInsert('belegsim_history',rows);
+    await loadHistory();
+  }catch(e){console.warn('snapshot mislukt',e)}
+}
+
+/* ================= RENDER ================= */
+function activeState(){
+  var s=states();return s[view];
+}
+function renderStats(){
+  var s=activeState(),html='';
+  html+='<div class="stat ing"><div class="ico">📥</div><div class="lbl">Totaal ingelegd</div><div class="val">'+fmtE(s.ingelegd)+'</div><div class="sub">'+(view==='totaal'?'beide kanalen':'kanaal '+CH[view].label)+'</div></div>';
+  html+='<div class="stat huis"><div class="ico">🏦</div><div class="lbl">Huis gewonnen</div><div class="val">'+fmtE(s.huis)+'</div><div class="sub">commissie, valuta, overige kosten</div></div>';
+  html+='<div class="stat wacht"><div class="ico">⏳</div><div class="lbl">Geld in de wacht</div><div class="val">'+fmtE(s.wacht)+'</div><div class="sub">'+(s.onderweg>0?'nog '+fmtE(s.onderweg)+' onderweg':'niets onderweg')+'</div></div>';
+  html+='<div class="stat waarde"><div class="ico">📈</div><div class="lbl">Waarde beleggingen</div><div class="val">'+fmtE(s.waarde)+'</div><div class="sub">'+s.holdings.length+' positie(s)</div></div>';
+  var saldo=s.wacht+s.onderweg+s.waarde, res=saldo-s.ingelegd;
+  var pct=s.ingelegd>0?res/s.ingelegd*100:0;
+  html+='<div class="stat '+(res>=0?'pos':'neg')+'"><div class="ico">'+(res>=0?'💹':'📉')+'</div><div class="lbl">Resultaat</div><div class="val">'+(res>=0?'+':'')+fmtE(res)+'</div><div class="sub">'+fmtPct(pct)+' t.o.v. inleg (incl. kosten huis)</div></div>';
+  $('stats').innerHTML=html;
+}
+function renderPrices(){
+  if(buySel){
+    var q=quotes[buySel.symbol];
+    if(q&&typeof q.price==='number'){
+      var rate=q.currency==='EUR'?1:(rates[q.currency]==null?null:num(rates[q.currency]));
+      var eur=rate!=null?q.price*rate:null;
+      $('kPrijs').innerHTML='<b>'+esc(q.name||buySel.name)+'</b><br>'+esc(buySel.symbol)+' · '+esc(q.exchange||buySel.exchange)+'<br><b>'+fmtC(q.price,q.currency)+'</b>'+(eur!=null?' ≈ '+fmtE(eur):'')+'<br><span class="note">koers van '+fmtT(Date.now())+'</span>';
+    }else{
+      $('kPrijs').innerHTML='<span class="note">geen koers beschikbaar</span>';
+    }
+  }else{$('kPrijs').textContent='—'}
+  if(view!=='totaal'){
+    var vsym=$('vEffect')?$('vEffect').value:'';
+    var vq=vsym?quotes[vsym]:null;
+    if(vq&&typeof vq.price==='number'){
+      var vst=activeState().holdings.filter(function(x){return x.symbol===vsym})[0];
+      var vcur=vq.currency||vst.currency, vrate=vcur==='EUR'?1:(rates[vcur]==null?null:num(rates[vcur]));
+      $('vPrijs').innerHTML='<b>'+esc(vsym)+'</b><br><b>'+fmtC(vq.price,vcur)+'</b>'+(vrate!=null?' ≈ '+fmtE(vq.price*vrate):'');
+    }else if(vsym){$('vPrijs').innerHTML='<span class="note">geen koers beschikbaar</span>'}
+    else{$('vPrijs').textContent='—'}
+  }
+  renderBuyPreview();renderSellPreview();
+}
+function tradeRows(p){
+  var h='';
+  h+='<tr><td>Orderbedrag ('+fmtN(p.qty)+' × koers)</td><td>'+fmtE(p.valueEur)+'</td></tr>';
+  if(p.commission)h+='<tr><td>Commissie</td><td>'+fmtE(p.commission)+'</td></tr>';
+  if(p.handling)h+='<tr><td>Handlingkosten</td><td>'+fmtE(p.handling)+'</td></tr>';
+  if(p.exchFee)h+='<tr><td>Beurskosten</td><td>'+fmtE(p.exchFee)+'</td></tr>';
+  if(p.fx)h+='<tr><td>Valuta-omrekening ('+(view==='degiro'?'0,25%':'0,03%')+')</td><td>'+fmtE(p.fx)+'</td></tr>';
+  if(p.connect)h+='<tr><td>Aansluitkosten '+esc(p.connectExch||'')+' (dit jaar)</td><td>'+fmtE(p.connect)+'</td></tr>';
+  h+='<tr class="tot"><td>'+(p.side==='buy'?'Totaal te betalen':'Netto naar de wacht')+'</td><td>'+fmtE(p.total)+'</td></tr>';
+  return h;
+}
+function renderBuyPreview(){
+  var el=$('kPreview'),st=activeState();
+  var qty=num($('kAantal').value);
+  if(view==='totaal'){el.innerHTML='';return}
+  if(!buySel){setMsg('kPreview','info','Zoek hierboven een effect; de huidige koers verschijnt automatisch.');return}
+  var q=quotes[buySel.symbol];
+  if(!q||typeof q.price!=='number'){setMsg('kPreview','err','Geen koers beschikbaar voor '+esc(buySel.symbol)+'.');return}
+  if(!(qty>0)){setMsg('kPreview','info','Vul een aantal in om de kosten te zien.');return}
+  if(!CH[view].fractional&&qty!==Math.floor(qty)){setMsg('kPreview','err',CH[view].label+' ondersteunt geen fracties: vul een geheel aantal in.');return}
+  var p=calcTrade(view,'buy',buySel.symbol,q.exchange||buySel.exchange,q.currency||buySel.currency,q.price,qty,buySel.type==='ETF');
+  if(p.error){setMsg('kPreview','err',esc(p.error));return}
+  p.qty=qty;p.side='buy';p.connectExch=q.exchange;
+  var h='<table class="preview">'+tradeRows(p)+'</table>';
+  var beschik=st.wacht;
+  if(p.total>beschik+1e-9){
+    h+='<div class="msg err">Niet genoeg geld in de wacht: je hebt '+fmtE(beschik)+' beschikbaar, deze aankoop kost '+fmtE(p.total)+'.</div>';
+  }else{
+    h+='<div class="msg ok">Voldoende geld in de wacht ('+fmtE(beschik)+' beschikbaar).</div>';
+  }
+  el.innerHTML=h;
+}
+function renderSellPreview(){
+  var el=$('vPreview'),st=activeState();
+  if(view==='totaal'){el.innerHTML='';return}
+  var sym=$('vEffect').value;
+  if(!sym){setMsg('vPreview','info','Kies een effect uit je bezit.');return}
+  var h=st.holdings.filter(function(x){return x.symbol===sym})[0];
+  if(!h){setMsg('vPreview','info','Kies een effect uit je bezit.');return}
+  var q=quotes[sym];
+  if(!q||typeof q.price!=='number'){setMsg('vPreview','err','Geen koers beschikbaar voor '+esc(sym)+'.');return}
+  var qty=num($('vAantal').value);
+  if(!(qty>0)){setMsg('vPreview','info','Je bezit '+fmtN(h.qty)+' stuks. Vul in hoeveel je wilt verkopen.');return}
+  if(!CH[view].fractional&&qty!==Math.floor(qty)){setMsg('vPreview','err',CH[view].label+' ondersteunt geen fracties: vul een geheel aantal in.');return}
+  if(qty>h.qty+1e-9){setMsg('vPreview','err','Je bezit '+fmtN(h.qty)+' stuks van '+esc(sym)+'; '+fmtN(qty)+' is te veel.');return}
+  var p=calcTrade(view,'sell',sym,q.exchange||h.exchange,q.currency||h.currency,q.price,qty,true);
+  if(p.error){setMsg('vPreview','err',esc(p.error));return}
+  p.qty=qty;p.side='sell';
+  var gem=h.qty>0?h.cost/h.qty:0;
+  var realized=(p.valueEur-qty*gem)-0;
+  el.innerHTML='<table class="preview">'+tradeRows(p)+'</table><div class="msg info">Gemiddelde aankoopwaarde: '+fmtE(gem)+' per stuk · gerealiseerd resultaat (excl. kosten): '+(realized>=0?'+':'')+fmtE(realized)+'</div>';
+}
+function renderPortfolio(){
+  var s=activeState(),body=$('portbody');
+  $('portCount').textContent=s.holdings.length?s.holdings.length+' positie(s)':'leeg';
+  if(!s.holdings.length){body.innerHTML='<div class="leeg">Nog geen beleggingen op dit kanaal.</div>';return}
+  var rows='',tot=0;
+  s.holdings.slice().sort(function(a,b){return b.value-a.value}).forEach(function(h){
+    tot+=h.value;
+    var gem=h.qty>0?h.cost/h.qty:0;
+    var res=h.value-h.cost,pct=h.cost>0?res/h.cost*100:0;
+    var q=quotes[h.symbol];
+    var kp=h.curPrice!=null?fmtC(h.curPrice,h.currency)+' <span class="nm">≈ '+fmtE(h.priceEur)+'</span>':fmtE(h.priceEur);
+    rows+='<tr>'+
+      '<td data-l="Effect"><span class="sym">'+esc(h.symbol)+'</span>'+(view==='totaal'?' <span class="chip">'+CH[h._ch||''].label+'</span>':'')+'<div class="nm">'+esc(h.name||'')+'</div><div class="nm">'+esc(h.exchange||'')+'</div></td>'+
+      '<td data-l="Aantal">'+fmtN(h.qty)+'</td>'+
+      '<td data-l="Gem. aankoop">'+fmtE(gem)+'</td>'+
+      '<td data-l="Koers">'+kp+'</td>'+
+      '<td data-l="Waarde">'+fmtE(h.value)+'</td>'+
+      '<td data-l="Resultaat"><span class="'+(res>=0?'pos':'neg')+'">'+(res>=0?'+':'')+fmtE(res)+'<div class="nm">'+fmtPct(pct)+'</div></span></td>'+
+    '</tr>';
+  });
+  var totRes=tot-s.holdings.reduce(function(a,h){return a+h.cost},0);
+  body.innerHTML='<table class="ptab"><thead><tr><th>Effect</th><th>Aantal</th><th>Gem. aankoop</th><th>Koers</th><th>Waarde</th><th>Resultaat</th></tr></thead><tbody>'+rows+
+    '<tr class="totrow"><td data-l="">Totaal</td><td></td><td></td><td></td><td data-l="Waarde">'+fmtE(tot)+'</td><td data-l="Resultaat"><span class="'+(totRes>=0?'pos':'neg')+'">'+(totRes>=0?'+':'')+fmtE(totRes)+'</span></td></tr></tbody></table>';
+}
+function fixChannelOnHoldings(){
+  var d=computeChannel('degiro'),i=computeChannel('ibkr');
+  d.holdings.forEach(function(h){h._ch='degiro'});i.holdings.forEach(function(h){h._ch='ibkr'});
+}
+function renderSellOptions(){
+  var sel=$('vEffect'),st=view==='totaal'?null:activeState();
+  var cur=sel.value;
+  if(!st||!st.holdings.length){sel.innerHTML='<option value="">— geen bezit op dit kanaal —</option>';sel.disabled=true;$('vDoe').disabled=true;return}
+  sel.disabled=false;
+  sel.innerHTML='<option value="">— kies een effect —</option>'+st.holdings.map(function(h){return'<option value="'+esc(h.symbol)+'">'+esc(h.symbol)+' · '+esc((h.name||'').slice(0,34))+' ('+fmtN(h.qty)+')'+'</option>'}).join('');
+  if(cur&&st.holdings.some(function(h){return h.symbol===cur}))sel.value=cur;
+}
+function renderChannelUI(){
+  var isT=view==='totaal';
+  $('stortcard').style.display=isT?'none':'';
+  $('kopencard').style.display=isT?'none':'';
+  $('verkoopcard').style.display=isT?'none':'';
+  $('kieskanaal').style.display=isT?'':'none';
+  $('kKanaal').textContent=isT?'':'· kanaal '+CH[view].label;
+  $('vKanaal').textContent=isT?'':'· kanaal '+CH[view].label;
+  $('kAantal').step=CH[view].fractional?'0.0001':'1';
+  $('vAantal').step=CH[view].fractional?'0.0001':'1';
+  $('stortBtn').textContent='Storten op '+CH[view].label;
+}
+function renderAll(){
+  fixChannelOnHoldings();
+  renderStats();renderPortfolio();renderSellOptions();renderChannelUI();renderPrices();drawChart();
+}
+
+/* ================= CHART ================= */
+function seriesFor(){
+  function rows(ch){return history.filter(function(h){return h.channel===ch}).sort(function(a,b){return a.ts<b.ts?-1:1})}
+  function pt(r){return{t:Date.parse(r.ts),ing:num(r.ingelegd),huis:num(r.huis),wacht:num(r.wacht),onder:num(r.onderweg),waarde:num(r.waarde)}}
+  if(view!=='totaal')return rows(view).map(pt);
+  var a=rows('degiro'),b=rows('ibkr'),out=[],i=0,j=0,la=null,lb=null;
+  while(i<a.length||j<b.length){
+    var ta=i<a.length?Date.parse(a[i].ts):Infinity,tb=j<b.length?Date.parse(b[j].ts):Infinity;
+    if(ta===tb){la=pt(a[i]);lb=pt(b[j]);i++;j++}
+    else if(ta<tb){la=pt(a[i]);i++}
+    else{lb=pt(b[j]);j++}
+    var t=Math.min(ta,tb);
+    var s={t:t,ing:(la?la.ing:0)+(lb?lb.ing:0),huis:(la?la.huis:0)+(lb?lb.huis:0),wacht:(la?la.wacht:0)+(lb?lb.wacht:0),onder:(la?la.onder:0)+(lb?lb.onder:0),waarde:(la?la.waarde:0)+(lb?lb.waarde:0)};
+    if(!out.length||out[out.length-1].t!==t)out.push(s);
+  }
+  return out;
+}
+var SERIE=[['ing','Totaal ingelegd','#2563eb'],['huis','Huis gewonnen','#d97706'],['wacht','In de wacht','#0d9488'],['waarde','Waarde beleggingen','#7c3aed'],['onder','Onderweg','#8b96a5']];
+function drawChart(){
+  var cv=$('chart'),wrap=cv.parentElement,W=wrap.clientWidth-0,H=cv.height||320;
+  var dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  chartSeries=seriesFor();
+  $('legend').innerHTML=SERIE.map(function(s){return'<span class="li"><span class="sw" style="background:'+s[2]+(s[0]==='onder'?';opacity:.6':'')+'"></span>'+s[1]+'</span>'}).join('');
+  if(chartSeries.length<2){
+    ctx.fillStyle='#8b96a5';ctx.font='14px sans-serif';ctx.textAlign='center';
+    ctx.fillText(chartSeries.length===0?'Nog geen historie: stort en beleg om de grafiek te vullen.':'Meer meetpunten volgen vanzelf…',W/2,H/2);
+    return;
+  }
+  var padL=52,padR=12,padT=14,padB=26;
+  var ts=chartSeries.map(function(p){return p.t});
+  var t0=Math.min.apply(null,ts),t1=Math.max.apply(null,ts);
+  if(t1-t0<60*1000)t1=t0+60*1000;
+  var ymax=0;chartSeries.forEach(function(p){SERIE.forEach(function(s){ymax=Math.max(ymax,p[s[0]])})});
+  ymax*=1.08;if(ymax<10)ymax=10;
+  function X(t){return padL+(t-t0)/(t1-t0)*(W-padL-padR)}
+  function Y(v){return padT+(1-v/ymax)*(H-padT-padB)}
+  ctx.strokeStyle='#e8edf3';ctx.fillStyle='#8b96a5';ctx.font='11px sans-serif';ctx.textAlign='right';ctx.lineWidth=1;
+  var steps=4;
+  for(var i=0;i<=steps;i++){
+    var v=ymax*i/steps,y=Y(v);
+    ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
+    ctx.fillText(fmtE0(v),padL-6,y+4);
+  }
+  ctx.textAlign='center';
+  var nlab=Math.min(5,chartSeries.length),seen=[];
+  for(var i=0;i<nlab;i++){
+    var idx=Math.round(i*(chartSeries.length-1)/(nlab-1||1));var p=chartSeries[idx];
+    var lbl=new Date(p.t).toLocaleDateString('nl-NL',{day:'numeric',month:'short'});
+    if(seen.indexOf(lbl)<0){seen.push(lbl);ctx.fillText(lbl,X(p.t),H-8)}
+  }
+  SERIE.forEach(function(s){
+    ctx.strokeStyle=s[2];ctx.lineWidth=s[0]==='onder'?1.5:2;
+    ctx.setLineDash(s[0]==='onder'?[5,4]:[]);
+    ctx.beginPath();
+    chartSeries.forEach(function(p,i){var x=X(p.t),y=Y(Math.max(0,p[s[0]]));if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
+    ctx.stroke();ctx.setLineDash([]);
+  });
+  if(chartHover!=null){
+    var hx=X(chartHover.t);
+    ctx.strokeStyle='#94a3b8';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(hx,padT);ctx.lineTo(hx,H-padB);ctx.stroke();ctx.setLineDash([]);
+  }
+  cv._geom={padL:padL,padR:padR,t0:t0,t1:t1};
+}
+function chartTip(e){
+  var cv=$('chart'),tip=$('chartTip'),r=cv.getBoundingClientRect();
+  var x=e.clientX-r.left;
+  if(!chartSeries.length||!cv._geom){tip.style.display='none';return}
+  var g=cv._geom,fw=r.width-g.padL-g.padR;
+  var frac=Math.min(1,Math.max(0,(x-g.padL)/fw));
+  var t=g.t0+frac*(g.t1-g.t0);
+  var best=null,bd=Infinity;
+  chartSeries.forEach(function(p){var d=Math.abs(p.t-t);if(d<bd){bd=d;best=p}});
+  chartHover=best;drawChart();
+  tip.innerHTML='<b>'+fmtT(best.t)+'</b>'+SERIE.map(function(s){return'<div class="r"><span>'+s[1]+'</span><i>'+fmtE(best[s[0]])+'</i></div>'}).join('');
+  tip.style.display='block';
+  var tw=tip.offsetWidth;
+  var lx=x+14;if(lx+tw>r.width-8)lx=x-tw-14;
+  tip.style.left=Math.max(0,lx)+'px';tip.style.top='6px';
+}
+$('chart').addEventListener('mousemove',chartTip);
+$('chart').addEventListener('mouseleave',function(){chartHover=null;$('chartTip').style.display='none';drawChart()});
+window.addEventListener('resize',function(){drawChart()});
+
+/* ================= ZOEKEN & KOPEN ================= */
+var zoekTimer=null;
+$('kZoek').addEventListener('input',function(){
+  clearTimeout(zoekTimer);
+  var q=this.value.trim();
+  if(q.length<2){$('kZoekres').style.display='none';return}
+  zoekTimer=setTimeout(function(){doZoek(q)},350);
+});
+async function doZoek(q){
+  var res;
+  try{res=await relay('search',{q:q})}catch(e){return}
+  var box=$('kZoekres');
+  if(!res.quotes||!res.quotes.length){box.innerHTML='<div class="it"><div class="nm">Niets gevonden</div><div class="mt">Probeer een tickersymbool zoals AAPL of VWRL.AS</div></div>';box.style.display='block';return}
+  box.innerHTML=res.quotes.map(function(x,i){return'<div class="it" data-i="'+i+'"><div class="nm">'+esc(x.name)+'</div><div class="mt">'+esc(x.symbol)+' · '+esc(x.exchange||'')+' · '+(x.type==='ETF'?'ETF':(x.type==='MUTUALFUND'?'fonds':'aandeel'))+'</div></div>'}).join('');
+  box.style.display='block';
+  Array.prototype.forEach.call(box.querySelectorAll('.it'),function(it){
+    it.addEventListener('click',function(){
+      var x=res.quotes[parseInt(it.dataset.i,10)];
+      pickBuyEffect(x.symbol,x.name,x.exchange,x.type);
+    });
+  });
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest||!e.target.closest('.zoekwrap'))$('kZoekres').style.display='none';
+});
+async function pickBuyEffect(symbol,name,exchange,type){
+  buySel={symbol:symbol,name:name,exchange:exchange||'',type:type||''};
+  $('kZoekres').style.display='none';
+  $('kZoek').value=symbol+' · '+(name||'');
+  $('kPrijs').innerHTML='<span class="note">koers ophalen…</span>';
+  try{
+    var res=await relay('quotes',{symbols:[symbol],currencies:[]});
+    var q=res.quotes&&res.quotes[symbol];
+    if(q&&!q.error){
+      quotes[symbol]=q;
+      if(q.currency&&q.currency!=='EUR'&&res.rates&&res.rates[q.currency]!=null)rates[q.currency]=res.rates[q.currency];
+      buySel.currency=q.currency;
+    }
+  }catch(e){}
+  renderPrices();renderBuyPreview();
+}
+$('kAantal').addEventListener('input',renderBuyPreview);
+$('kReset').addEventListener('click',function(){
+  buySel=null;$('kZoek').value='';$('kAantal').value='';$('kZoekres').style.display='none';
+  $('kPrijs').textContent='—';setMsg('kPreview','info','Zoek hierboven een effect; de huidige koers verschijnt automatisch.');
+});
+$('kDoe').addEventListener('click',async function(){
+  if(view==='totaal'||!buySel)return;
+  var qty=num($('kAantal').value);
+  var st=activeState();
+  var q=quotes[buySel.symbol];
+  if(!q||typeof q.price!=='number'){setMsg('kPreview','err','Geen koers beschikbaar.');return}
+  if(!(qty>0)){setMsg('kPreview','err','Vul een aantal in.');return}
+  if(!CH[view].fractional&&qty!==Math.floor(qty)){setMsg('kPreview','err','Vul een geheel aantal in (geen fracties bij '+CH[view].label+').');return}
+  var isEtf=buySel.type==='ETF';
+  var p=calcTrade(view,'buy',buySel.symbol,q.exchange||buySel.exchange,q.currency||buySel.currency,q.price,qty,isEtf);
+  if(p.error){setMsg('kPreview','err',esc(p.error));return}
+  if(p.total>st.wacht+1e-9){setMsg('kPreview','err','Niet genoeg geld in de wacht.');return}
+  var feeForEvent=p.fees-p.connect;
+  var ev={channel:view,kind:'buy',symbol:buySel.symbol,name:q.name||buySel.name,qty:r6(qty),price:q.price,currency:q.currency||'EUR',fx_rate:p.rate,amount_eur:r2(-(p.valueEur+feeForEvent)),fee_eur:r2(feeForEvent),fee_breakdown:{commission:p.commission,handling:p.handling,exchFee:p.exchFee,fx:p.fx},meta:{exchange:q.exchange||buySel.exchange,type:buySel.type,valueEur:r2(p.valueEur)}};
+  var btn=this;btn.disabled=true;btn.textContent='Bezig…';
+  try{
+    await sbInsert('belegsim_events',[ev]);
+    if(p.connect>0){
+      await sbInsert('belegsim_events',[{channel:view,kind:'connectfee',symbol:null,name:'Aansluitkosten '+ (q.exchange||buySel.exchange),qty:null,price:null,currency:'EUR',fx_rate:1,amount_eur:-r2(p.connect),fee_eur:r2(p.connect),fee_breakdown:null,meta:{exchange:q.exchange||buySel.exchange,year:new Date().getFullYear()}}]);
+    }
+    await loadEvents();
+    await maybeSnapshot(true);
+    renderAll();
+    toast('Gekocht: '+fmtN(qty)+' × '+buySel.symbol+' voor '+fmtE(p.total),true);
+    $('kReset').click();
+  }catch(e){setMsg('kPreview','err','Opslaan mislukt: '+esc(e.message))}
+  btn.disabled=false;btn.textContent='Kopen';
+});
+
+/* ================= VERKOPEN ================= */
+$('vEffect').addEventListener('change',function(){renderSellPreview();renderPrices()});
+$('vAantal').addEventListener('input',renderSellPreview);
+$('vReset').addEventListener('click',function(){
+  $('vAantal').value='';$('vEffect').value='';renderSellPreview();
+});
+$('vDoe').addEventListener('click',async function(){
+  if(view==='totaal')return;
+  var sym=$('vEffect').value;
+  var st=activeState();
+  var h=st.holdings.filter(function(x){return x.symbol===sym})[0];
+  if(!h){setMsg('vPreview','err','Kies een effect uit je bezit.');return}
+  var qty=num($('vAantal').value);
+  var q=quotes[sym];
+  if(!q||typeof q.price!=='number'){setMsg('vPreview','err','Geen koers beschikbaar.');return}
+  if(!(qty>0)){setMsg('vPreview','err','Vul een aantal in.');return}
+  if(!CH[view].fractional&&qty!==Math.floor(qty)){setMsg('vPreview','err','Vul een geheel aantal in.');return}
+  if(qty>h.qty+1e-9){setMsg('vPreview','err','Te veel: je bezit '+fmtN(h.qty)+'.');return}
+  var p=calcTrade(view,'sell',sym,q.exchange||h.exchange,q.currency||h.currency,q.price,qty,true);
+  if(p.error){setMsg('vPreview','err',esc(p.error));return}
+  var ev={channel:view,kind:'sell',symbol:sym,name:h.name,qty:r6(qty),price:q.price,currency:q.currency||h.currency,fx_rate:p.rate,amount_eur:r2(p.total),fee_eur:r2(p.fees),fee_breakdown:{commission:p.commission,handling:p.handling,exchFee:p.exchFee,fx:p.fx},meta:{exchange:q.exchange||h.exchange,valueEur:r2(p.valueEur)}};
+  var btn=this;btn.disabled=true;btn.textContent='Bezig…';
+  try{
+    await sbInsert('belegsim_events',[ev]);
+    await loadEvents();
+    await maybeSnapshot(true);
+    renderAll();
+    toast('Verkocht: '+fmtN(qty)+' × '+sym+'; '+fmtE(p.total)+' naar de wacht',true);
+    $('vReset').click();
+  }catch(e){setMsg('vPreview','err','Opslaan mislukt: '+esc(e.message))}
+  btn.disabled=false;btn.textContent='Verkopen';
+});
+
+/* ================= STORTEN ================= */
+$('stortBtn').addEventListener('click',async function(){
+  var bedrag=num($('stortBedrag').value);
+  if(!(bedrag>0)){setMsg('stortMsg','err','Vul een bedrag in (meer dan €0).');return}
+  if(bedrag>10000000){setMsg('stortMsg','err','Dat is wel erg gul: max. €10.000.000 per storting.');return}
+  var fee=0;
+  var settle=addBusinessDays(new Date(),SETTLE_DAYS);
+  var ev={channel:view,kind:'deposit',symbol:null,name:'Storting',qty:null,price:null,currency:'EUR',fx_rate:1,amount_eur:r2(bedrag-fee),fee_eur:r2(fee),fee_breakdown:null,meta:{settleAt:settle.toISOString(),bruto:r2(bedrag)}};
+  var btn=this;btn.disabled=true;btn.textContent='Bezig…';
+  try{
+    await sbInsert('belegsim_events',[ev]);
+    await loadEvents();
+    await maybeSnapshot(true);
+    renderAll();
+    toast('Storting van '+fmtE(bedrag)+' geregistreerd; na 2 werkdagen beschikbaar.',true);
+    $('stortBedrag').value='';setMsg('stortMsg','ok','De storting staat onderweg en komt op '+settle.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})+' beschikbaar in de wacht.');
+  }catch(e){setMsg('stortMsg','err','Opslaan mislukt: '+esc(e.message))}
+  btn.disabled=false;btn.textContent='Storten op '+CH[view].label;
+});
+
+/* ================= TABS ================= */
+Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){
+  t.addEventListener('click',function(){
+    view=t.dataset.view;
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('active',x===t)});
+    renderAll();
+  });
+});
+
+/* ================= INIT ================= */
+(async function init(){
+  try{
+    await loadEvents();
+    await loadHistory();
+    await accrueInterest();
+    await refreshQuotes(true);
+    await maybeSnapshot(false);
+    renderAll();
+  }catch(e){
+    document.body.insertAdjacentHTML('afterbegin','<div class="msg err" style="margin:14px">Kon de database niet bereiken: '+esc(e.message)+'. Ververs de pagina of probeer het later opnieuw.</div>');
+    renderAll();
+  }
+  setInterval(function(){if(document.visibilityState==='visible')refreshQuotes(false)},60000);
+  setInterval(function(){if(document.visibilityState==='visible')refreshQuotes(true)},30*60*1000);
+  setInterval(function(){if(document.visibilityState==='visible')maybeSnapshot(false)},10*60*1000);
+})();
+</script>
+</body>
+</html>
