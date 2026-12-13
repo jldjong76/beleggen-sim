@@ -120,7 +120,7 @@ select.holding{width:100%}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 4.2 · zo 13 dec 2026</span>
+  <span class="chip" id="verChip">versie 4.3 · zo 13 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
 </header>
 
@@ -237,7 +237,7 @@ select.holding{width:100%}
 </div>
 
 <footer>
-  <span class="chip">versie 4.2 · zo 13 dec 2026</span><br>
+  <span class="chip">versie 4.3 · zo 13 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -252,6 +252,7 @@ select.holding{width:100%}
 </div>
 
 <script>
+(function(){
 'use strict';
 /* ================= CONFIG ================= */
 var SUPABASE_URL='https://gspuzicxsgrywnuwdttv.supabase.co';
@@ -1082,6 +1083,7 @@ try{document.body.insertAdjacentHTML('afterbegin','<div class="msg info" id="boo
   setInterval(function(){if(document.visibilityState==='visible')refreshQuotes(false)},60000);
   setInterval(function(){if(document.visibilityState==='visible')refreshQuotes(true)},30*60*1000);
   setInterval(function(){if(document.visibilityState==='visible')maybeSnapshot(false)},10*60*1000);
+})();
 })();
 </script>
 </body>
