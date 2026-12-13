@@ -120,7 +120,7 @@ select.holding{width:100%}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 4.1 · zo 13 dec 2026</span>
+  <span class="chip" id="verChip">versie 4.2 · zo 13 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
 </header>
 
@@ -237,7 +237,7 @@ select.holding{width:100%}
 </div>
 
 <footer>
-  <span class="chip">versie 4.1 · zo 13 dec 2026</span><br>
+  <span class="chip">versie 4.2 · zo 13 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -1054,6 +1054,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){
 });
 
 /* ================= INIT ================= */
+try{document.body.insertAdjacentHTML('afterbegin','<div class="msg info" id="bootMsg" style="margin:14px">⏳ Script gestart; verbinden met database…</div>')}catch(e){}
 (async function init(){
   try{
     await loadScenarios();
@@ -1067,11 +1068,14 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){
     await loadEvents();
     await loadHistory();
     await accrueInterest();
+    var bm=$('bootMsg');if(bm)bm.textContent='⏳ Data geladen; overzicht opbouwen…';
     await refreshQuotes(true);
     await maybeSnapshot(false);
     renderAll();
+    var bmr=$('bootMsg');if(bmr)bmr.remove();
     try{var vb=document.createElement('span');vb.className='badge';vb.style.cssText='background:#ecfdf5;color:#065f46';vb.textContent='✓ verbonden';var hd=document.querySelector('header.top');if(hd)hd.appendChild(vb)}catch(e2){}
   }catch(e){
+    var bme=$('bootMsg');if(bme)bme.remove();
     document.body.insertAdjacentHTML('afterbegin','<div class="msg err" style="margin:14px">Kon de database niet bereiken: '+esc(e.message)+'. Ververs de pagina of probeer het later opnieuw.</div>');
     if(scenarioId)renderAll();
   }
