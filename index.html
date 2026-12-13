@@ -57,6 +57,10 @@ button.danger{background:var(--ibkr);color:#fff} button.danger:not(:disabled):ho
 .zoekres .it:hover,.zoekres .it.sel{background:#eff6ff}
 .zoekres .it .nm{font-weight:600;font-size:.93rem}
 .zoekres .it .mt{font-size:.8rem;color:var(--mut)}
+.zoekres .it .pr{margin-top:2px;font-size:.88rem;color:var(--ink)}
+.zoekres .it .pr .mt{font-size:.8rem}
+.ylk{font-size:.85rem;color:#2563eb;text-decoration:none;margin-left:4px}
+.ylk:hover{text-decoration:underline}
 .preview{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
 .preview td{padding:5px 4px;border-bottom:1px dashed var(--line)}
 .preview td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -190,7 +194,14 @@ select.holding{width:100%}
       </div>
     </div>
     <div class="fld">
-      <label for="kAantal">Aantal</label>
+      <label for="kMode">Kopen per</label>
+      <select id="kMode">
+        <option value="aantal">Aantal</option>
+        <option value="bedrag">Bedrag (€)</option>
+      </select>
+    </div>
+    <div class="fld">
+      <label for="kAantal" id="kAantalLbl">Aantal</label>
       <input type="number" id="kAantal" min="0" step="1" placeholder="0">
     </div>
     <div class="fld"><label>&nbsp;</label><div class="koers" id="kPrijs">—</div></div>
@@ -224,6 +235,7 @@ select.holding{width:100%}
 </div>
 
 <footer>
+  <span class="chip">versie 4 · zo 13 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -271,6 +283,13 @@ function r2(x){return Math.round((x+Number.EPSILON)*100)/100}
 function r6(x){return Math.round((x+Number.EPSILON)*1e6)/1e6}
 function toast(msg,ok){var t=document.createElement('div');t.className='toast';t.textContent=msg;if(ok===false)t.style.background='#7f1d1d';document.body.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(function(){t.remove()},400)},3400)}
 function setMsg(id,kind,txt){$(id).innerHTML=txt?'<div class="msg '+kind+'">'+txt+'</div>':''}
+window.addEventListener('error',function(ev){
+  try{
+    var d=document.getElementById('jsErr');
+    if(!d){d=document.createElement('div');d.id='jsErr';d.className='msg err';d.style.margin='14px';document.body.insertBefore(d,document.body.firstChild)}
+    d.textContent='Er ging iets mis in de app: '+(ev.message||'onbekende fout')+' – ververs de pagina (Ctrl+F5 / Cmd+Shift+R).';
+  }catch(e){}
+});
 
 /* ================= SUPABASE REST ================= */
 function sbHeaders(){return{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'}}
@@ -553,19 +572,46 @@ function tradeRows(p){
   h+='<tr class="tot"><td>'+(p.side==='buy'?'Totaal te betalen':'Netto naar de wacht')+'</td><td>'+fmtE(p.total)+'</td></tr>';
   return h;
 }
+function qtyForBedrag(bedrag,sym,exch,ccy,price,isEtf){
+  if(!(bedrag>0)||!(price>0))return 0;
+  var rate=ccy==='EUR'?1:(rates[ccy]==null?null:num(rates[ccy]));
+  if(rate==null||rate<=0)return 0;
+  var unit=(CH[view]&&CH[view].fractional)?0.0001:1;
+  function tot(q){return calcTrade(view,'buy',sym,exch,ccy,price,q,isEtf).total}
+  if(tot(unit)>bedrag)return 0;
+  var lo=0,hi=bedrag/(price*rate)+1;
+  for(var i=0;i<60;i++){var mid=(lo+hi)/2;if(tot(mid)<=bedrag)lo=mid;else hi=mid}
+  return r6(Math.floor(lo/unit+1e-9)*unit);
+}
 function renderBuyPreview(){
   var el=$('kPreview'),st=activeState();
-  var qty=num($('kAantal').value);
   if(view==='totaal'){el.innerHTML='';return}
   if(!buySel){setMsg('kPreview','info','Zoek hierboven een effect; de huidige koers verschijnt automatisch.');return}
   var q=quotes[buySel.symbol];
   if(!q||typeof q.price!=='number'){setMsg('kPreview','err','Geen koers beschikbaar voor '+esc(buySel.symbol)+'.');return}
-  if(!(qty>0)){setMsg('kPreview','info','Vul een aantal in om de kosten te zien.');return}
-  if(!CH[view].fractional&&qty!==Math.floor(qty)){setMsg('kPreview','err',CH[view].label+' ondersteunt geen fracties: vul een geheel aantal in.');return}
+  var bedragMode=$('kMode').value==='bedrag';
+  var invoer=num($('kAantal').value);
+  var qty=invoer;
+  if(bedragMode){
+    if(!(invoer>0)){setMsg('kPreview','info','Vul in voor welk bedrag (€) je wilt kopen; de app rekent uit hoeveel stuks daarvan gaan.');return}
+    qty=qtyForBedrag(invoer,buySel.symbol,q.exchange||buySel.exchange,q.currency||buySel.currency,q.price,buySel.type==='ETF');
+    if(!(qty>0)){
+      var pmin=calcTrade(view,'buy',buySel.symbol,q.exchange||buySel.exchange,q.currency||buySel.currency,q.price,(CH[view].fractional?0.0001:1),buySel.type==='ETF');
+      setMsg('kPreview','err','Met '+fmtE(invoer)+' kun je niets kopen: de minimale order ('+(CH[view].fractional?'kleinste fractie':'één aandeel')+') kost incl. kosten '+fmtE(pmin.total)+'.');
+      return;
+    }
+  }else{
+    if(!(qty>0)){setMsg('kPreview','info','Vul een aantal in om de kosten te zien.');return}
+    if(!CH[view].fractional&&qty!==Math.floor(qty)){setMsg('kPreview','err',CH[view].label+' ondersteunt geen fracties: vul een geheel aantal in.');return}
+  }
   var p=calcTrade(view,'buy',buySel.symbol,q.exchange||buySel.exchange,q.currency||buySel.currency,q.price,qty,buySel.type==='ETF');
   if(p.error){setMsg('kPreview','err',esc(p.error));return}
   p.qty=qty;p.side='buy';p.connectExch=q.exchange;
-  var h='<table class="preview">'+tradeRows(p)+'</table>';
+  var h='';
+  if(bedragMode){
+    h+='<div class="msg info">Voor '+fmtE(invoer)+' koop je '+fmtN(qty)+' × '+esc(buySel.symbol)+(CH[view].fractional?' (IBKR werkt met fracties)':' (DEGIRO koopt hele aandelen: afgerond naar beneden)')+'. Rest: '+fmtE(Math.max(0,r2(invoer-p.total)))+' blijft in de wacht.</div>';
+  }
+  h+='<table class="preview">'+tradeRows(p)+'</table>';
   var beschik=st.wacht;
   if(p.total>beschik+1e-9){
     h+='<div class="msg err">Niet genoeg geld in de wacht: je hebt '+fmtE(beschik)+' beschikbaar, deze aankoop kost '+fmtE(p.total)+'.</div>';
@@ -663,15 +709,18 @@ function renderChannelUI(){
   $('kopencard').style.display=isT?'none':'';
   $('verkoopcard').style.display=isT?'none':'';
   $('kieskanaal').style.display=isT?'':'none';
-  $('kKanaal').textContent=isT?'':'· kanaal '+CH[view].label;
-  $('vKanaal').textContent=isT?'':'· kanaal '+CH[view].label;
-  $('kAantal').step=CH[view].fractional?'0.0001':'1';
-  $('vAantal').step=CH[view].fractional?'0.0001':'1';
-  $('stortBtn').textContent='Storten op '+CH[view].label;
+  $('kKanaal').textContent=(isT||!CH[view])?'':'· kanaal '+CH[view].label;
+  $('vKanaal').textContent=(isT||!CH[view])?'':'· kanaal '+CH[view].label;
+  if(!isT&&CH[view]){
+    $('kAantal').step=($('kMode').value==='bedrag')?'0.01':(CH[view].fractional?'0.0001':'1');
+    $('vAantal').step=CH[view].fractional?'0.0001':'1';
+    $('stortBtn').textContent='Storten op '+CH[view].label;
+  }
 }
 function renderAll(){
-  renderScenarios();
-  renderStats();renderPortfolio();renderTransactions();renderSellOptions();renderChannelUI();renderPrices();drawChart();
+  [renderScenarios,renderStats,renderPortfolio,renderTransactions,renderSellOptions,renderChannelUI,renderPrices,drawChart].forEach(function(f){
+    try{f()}catch(e){console.warn('renderfout ('+f.name+'):',e)}
+  });
 }
 
 /* ================= CHART ================= */
@@ -830,19 +879,44 @@ $('kZoek').addEventListener('input',function(){
   if(q.length<2){$('kZoekres').style.display='none';return}
   zoekTimer=setTimeout(function(){doZoek(q)},350);
 });
+var zoekRes=null;
+function zoekItemHTML(x,q,loading){
+  var pr;
+  if(loading)pr='<span class="mt">koers ophalen…</span>';
+  else if(q&&typeof q.price==='number'){
+    var rate=q.currency==='EUR'?1:(rates[q.currency]==null?null:num(rates[q.currency]));
+    pr='<b>'+esc(fmtC(q.price,q.currency))+'</b>'+(rate!=null?' <span class="mt">≈ '+esc(fmtE(q.price*rate))+'</span>':'');
+  }else pr='<span class="mt">geen koers</span>';
+  return '<div class="it" data-i="'+zoekRes.indexOf(x)+'"><div class="nm">'+esc(x.name)+' <a class="ylk" href="https://finance.yahoo.com/quote/'+encodeURIComponent(x.symbol)+'" target="_blank" rel="noopener" title="Yahoo Finance-pagina (opent nieuw tabblad)">↗</a></div><div class="mt">'+esc(x.symbol)+' · '+esc(x.exchange||'')+' · '+(x.type==='ETF'?'ETF':(x.type==='MUTUALFUND'?'fonds':'aandeel'))+'</div><div class="pr">'+pr+'</div></div>';
+}
+function renderZoekres(qr){
+  var box=$('kZoekres');
+  if(!zoekRes)return;
+  box.innerHTML=zoekRes.map(function(x){var q=(qr&&qr.quotes)?qr.quotes[x.symbol]:null;return zoekItemHTML(x,q,qr==null)}).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.it'),function(it){
+    it.addEventListener('click',function(ev){
+      if(ev&&ev.target&&ev.target.closest&&ev.target.closest('a.ylk'))return;
+      var x=zoekRes[parseInt(it.dataset.i,10)];
+      pickBuyEffect(x.symbol,x.name,x.exchange,x.type);
+    });
+  });
+}
 async function doZoek(q){
   var res;
   try{res=await relay('search',{q:q})}catch(e){return}
   var box=$('kZoekres');
-  if(!res.quotes||!res.quotes.length){box.innerHTML='<div class="it"><div class="nm">Niets gevonden</div><div class="mt">Probeer een tickersymbool zoals AAPL of VWRL.AS</div></div>';box.style.display='block';return}
-  box.innerHTML=res.quotes.map(function(x,i){return'<div class="it" data-i="'+i+'"><div class="nm">'+esc(x.name)+'</div><div class="mt">'+esc(x.symbol)+' · '+esc(x.exchange||'')+' · '+(x.type==='ETF'?'ETF':(x.type==='MUTUALFUND'?'fonds':'aandeel'))+'</div></div>'}).join('');
+  if(!res.quotes||!res.quotes.length){zoekRes=null;box.innerHTML='<div class="it"><div class="nm">Niets gevonden</div><div class="mt">Probeer een tickersymbool zoals AAPL of VWRL.AS</div></div>';box.style.display='block';return}
+  zoekRes=res.quotes;
+  renderZoekres(null);
   box.style.display='block';
-  Array.prototype.forEach.call(box.querySelectorAll('.it'),function(it){
-    it.addEventListener('click',function(){
-      var x=res.quotes[parseInt(it.dataset.i,10)];
-      pickBuyEffect(x.symbol,x.name,x.exchange,x.type);
-    });
-  });
+  try{
+    var qr=await relay('quotes',{symbols:zoekRes.map(function(x){return x.symbol}),currencies:[]});
+    if(qr&&qr.quotes){
+      Object.keys(qr.quotes).forEach(function(s){quotes[s]=qr.quotes[s]});
+      Object.keys(qr.rates||{}).forEach(function(c){rates[c]=qr.rates[c]});
+      renderZoekres(qr);
+    }
+  }catch(e){}
 }
 document.addEventListener('click',function(e){
   if(!e.target.closest||!e.target.closest('.zoekwrap'))$('kZoekres').style.display='none';
@@ -862,20 +936,37 @@ async function pickBuyEffect(symbol,name,exchange,type){
     }
   }catch(e){}
   renderPrices();renderBuyPreview();
+  try{$('kAantal').focus()}catch(e){}
 }
 $('kAantal').addEventListener('input',renderBuyPreview);
+$('kMode').addEventListener('change',function(){
+  var b=this.value==='bedrag';
+  $('kAantalLbl').textContent=b?'Bedrag (€)':'Aantal';
+  $('kAantal').step=b?'0.01':(CH[view]&&CH[view].fractional?'0.0001':'1');
+  $('kAantal').min=b?'0.01':'0';
+  $('kAantal').placeholder=b?'bijv. 200':'0';
+  $('kAantal').value='';
+  renderBuyPreview();
+});
 $('kReset').addEventListener('click',function(){
   buySel=null;$('kZoek').value='';$('kAantal').value='';$('kZoekres').style.display='none';
   $('kPrijs').textContent='—';setMsg('kPreview','info','Zoek hierboven een effect; de huidige koers verschijnt automatisch.');
 });
 $('kDoe').addEventListener('click',async function(){
-  if(view==='totaal'||!buySel)return;
-  var qty=num($('kAantal').value);
+  if(view==='totaal'||!CH[view]||!buySel)return;
   var st=activeState();
   var q=quotes[buySel.symbol];
   if(!q||typeof q.price!=='number'){setMsg('kPreview','err','Geen koers beschikbaar.');return}
-  if(!(qty>0)){setMsg('kPreview','err','Vul een aantal in.');return}
-  if(!CH[view].fractional&&qty!==Math.floor(qty)){setMsg('kPreview','err','Vul een geheel aantal in (geen fracties bij '+CH[view].label+').');return}
+  var bedragMode=$('kMode').value==='bedrag';
+  var invoer=num($('kAantal').value);
+  var qty=invoer;
+  if(bedragMode){
+    qty=qtyForBedrag(invoer,buySel.symbol,q.exchange||buySel.exchange,q.currency||buySel.currency,q.price,buySel.type==='ETF');
+    if(!(qty>0)){setMsg('kPreview','err','Met dit bedrag kun je niets kopen: de kosten zijn hoger dan het bedrag.');return}
+  }else{
+    if(!(qty>0)){setMsg('kPreview','err','Vul een aantal in.');return}
+    if(!CH[view].fractional&&qty!==Math.floor(qty)){setMsg('kPreview','err','Vul een geheel aantal in (geen fracties bij '+CH[view].label+').');return}
+  }
   var isEtf=buySel.type==='ETF';
   var p=calcTrade(view,'buy',buySel.symbol,q.exchange||buySel.exchange,q.currency||buySel.currency,q.price,qty,isEtf);
   if(p.error){setMsg('kPreview','err',esc(p.error));return}
@@ -932,6 +1023,7 @@ $('vDoe').addEventListener('click',async function(){
 
 /* ================= STORTEN (direct beschikbaar) ================= */
 $('stortBtn').addEventListener('click',async function(){
+  if(view==='totaal'||!CH[view]){setMsg('stortMsg','err','Kies eerst een kanaal (DEGIRO of IBKR): op het tabblad Totaal kun je niet storten.');return}
   var bedrag=num($('stortBedrag').value);
   if(!(bedrag>0)){setMsg('stortMsg','err','Vul een bedrag in (meer dan €0).');return}
   if(bedrag>10000000){setMsg('stortMsg','err','Dat is wel erg gul: max. €10.000.000 per storting.');return}
