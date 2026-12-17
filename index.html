@@ -151,7 +151,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 5.0 · wo 16 dec 2026</span>
+  <span class="chip" id="verChip">versie 5.1 · do 17 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
 </header>
 
@@ -308,14 +308,14 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
     <p class="inote" id="intelNote"></p>
   </div>
   <div class="card">
-    <h2>📈 Groei 6 maanden vs. 1 week <span class="hint">alleen geselecteerde effecten · hover over een punt voor info · klik een punt om naar de tabel te scrollen</span></h2>
+    <h2>📈 Groei 6 maanden vs. 1 week <span class="hint">alleen geselecteerde effecten · groene stippen = beursindexen · hover over een punt voor info · klik op een effect-punt om naar de tabel te scrollen</span></h2>
     <div class="chartwrap"><canvas id="intelChart" height="380"></canvas><div class="tip" id="intelTip"></div></div>
     <div class="ilegend" id="intelLegend"></div>
   </div>
 </div>
 
 <footer>
-  <span class="chip">versie 5.0 · wo 16 dec 2026</span><br>
+  <span class="chip">versie 5.1 · do 17 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -324,7 +324,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
       <tr><td><b>IBKR</b></td><td>Tiered-commissie: 0,05% per order, min. €1,25, max. €29, plus geschatte beurskosten per beurs (bijv. €0,15 Xetra, €1,30 Euronext). Valuta-omrekening (automatisch) 0,03%. Rente 2,0% per jaar over het deel van de wacht boven €10.000. Fracties toegestaan.</td></tr>
       <tr><td><b>Beide</b></td><td>Storten is gratis en direct beschikbaar. Dividenden worden op de ex-dividenddatum bijgeschreven: eerst 15% dividendbelasting (vereenvoudigde bronbelasting, aparte teller), daarna valutakosten; de rest komt netto in de wacht. Dividendbelasting wordt in werkelijkheid per fonds bepaald (NL/VS 15%, Ierse ETF's 0%); hier is gekozen voor één vast tarief. Koersen van fondsen zonder beursnotering kunnen ontbreken.</td></tr>
       <tr><td><b>Scenario's</b></td><td>Elk scenario is een volledig gescheiden administratie (stortingen, posities, transacties, grafiek). Wanneer je een nieuw scenario aanmaakt, begin je met een lege portefeuille; je kunt altijd heen en weer wisselen. De 6-uurlijkse server-snapshot werkt alle scenario's bij.</td></tr>
-      <tr><td><b>Intel</b></td><td>De Intel-tabbladen bevatten een vaste lijst per kanaal (ca. 73 effecten voor DEGIRO, 89 voor IBKR) met actuele koers en groei over de afgelopen 6 maanden en de afgelopen week (bron: Yahoo Finance via de eigen koerendienst; 30 minuten cache in je browser). De spreidingsgrafiek zet de 6-maandsgroei (horizontale as) af tegen de weekgroei (verticale as): rechtsboven = groei in beide periodes, linksonder = krimp in beide. Intel valt buiten de scenario's: het gaat om algemene marktgegevens, niet om jouw portefeuille.</td></tr>
+      <tr><td><b>Intel</b></td><td>De Intel-tabbladen bevatten een vaste lijst per kanaal (ca. 73 effecten voor DEGIRO, 89 voor IBKR) met actuele koers en groei over de afgelopen 6 maanden en de afgelopen week (bron: Yahoo Finance via de eigen koerendienst; 30 minuten cache in je browser). De spreidingsgrafiek zet de 6-maandsgroei (horizontale as) af tegen de weekgroei (verticale as): rechtsboven = groei in beide periodes, linksonder = krimp in beide. De vijf belangrijkste beursindexen (AEX, DAX, S&P 500, Nasdaq en Dow Jones) staan altijd in de grafiek als groene stippen, ook als je geen effecten aanvinkt. Intel valt buiten de scenario's: het gaat om algemene marktgegevens, niet om jouw portefeuille.</td></tr>
     </table>
   </details>
 </footer>
@@ -1293,6 +1293,7 @@ ibkr:[
 {s:'JEPI',t:'e',r:'us'},
 {s:'ARKK',t:'e',r:'us'}
 ]};
+var IDX=[{s:'^AEX',n:'AEX'},{s:'^GDAXI',n:'DAX'},{s:'^GSPC',n:'S&P 500'},{s:'^IXIC',n:'Nasdaq'},{s:'^DJI',n:'Dow Jones'}];
 var EXLBL={euronext_nl:'Euronext NL',us:'VS',ca:'Canada',xetra:'Xetra',tradegate:'Tradegate',frankfurt:'Frankfurt',lse:'Londen',other_eu:'Europa',asia:'Azië',other:'Anders'};
 function intelSel(){if(!INTEL.sel)return {};return INTEL.sel[INTEL.ch]||{}}
 function intelSaveSel(){if(!INTEL.sel)return;try{localStorage.setItem('belegsim.intel.sel',JSON.stringify(INTEL.sel))}catch(e){}}
@@ -1344,6 +1345,17 @@ function intelFiltered(){
   });
   return rows;
 }
+function intelIdxRows(){
+  var dat=INTEL.data[INTEL.ch]||{};
+  return IDX.map(function(u){
+    var d=dat[u.s]||null,g6=null,g1=null;
+    if(d&&d.error)d=null;
+    if(d&&d.price!=null&&isFinite(d.price)&&d.ref6m>0)g6=(d.price/d.ref6m-1)*100;
+    if(d&&d.price!=null&&isFinite(d.price)&&d.ref1w>0)g1=(d.price/d.ref1w-1)*100;
+    if(!d)return null;
+    return {s:u.s,t:'i',r:'',d:d,g6:g6,g1:g1,name:d.name||u.n,price:d.price};
+  }).filter(Boolean);
+}
 function intelToggle(sym,on){
   if(!INTEL.sel||!INTEL.sel[INTEL.ch])return;
   if(on)INTEL.sel[INTEL.ch][sym]=1;else delete INTEL.sel[INTEL.ch][sym];
@@ -1389,15 +1401,17 @@ function drawIntelChart(){
   ctx.clearRect(0,0,W,H);
   var sel=intelSel();
   var pts=(INTEL.viewRows||[]).filter(function(r){return sel[r.s]&&r.g6!=null&&isFinite(r.g6)&&r.g1!=null&&isFinite(r.g1)});
+  var ix=intelIdxRows().filter(function(r){return r.g6!=null&&isFinite(r.g6)&&r.g1!=null&&isFinite(r.g1)});
   INTEL.pts=[];
   var lg=$('intelLegend');
-  if(!pts.length){
+  if(!pts.length&&!ix.length){
     ctx.fillStyle='#8b96a5';ctx.font='600 15px -apple-system,Segoe UI,sans-serif';ctx.textAlign='center';
     ctx.fillText(INTEL.busy?'⏳ Groei-gegevens laden…':'Vink effecten aan in de tabel om ze hier te zien.',W/2,H/2);
     if(lg)lg.innerHTML='';
     return;
   }
-  var xs=pts.map(function(r){return r.g6}),ys=pts.map(function(r){return r.g1});
+  var allp=pts.concat(ix);
+  var xs=allp.map(function(r){return r.g6}),ys=allp.map(function(r){return r.g1});
   var minx=Math.min.apply(null,xs),maxx=Math.max.apply(null,xs);
   var miny=Math.min.apply(null,ys),maxy=Math.max.apply(null,ys);
   var spx=(maxx-minx)||Math.max(1,Math.abs(maxx)*0.1)||1;
@@ -1433,7 +1447,14 @@ function drawIntelChart(){
     ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();
     INTEL.pts.push({px:px,py:py,r:r});
   });
-  if(lg)lg.innerHTML='<span><span class="idot" style="background:#2563eb"></span>aandeel</span><span><span class="idot" style="background:#d97706"></span>ETF</span><span>horizontaal: groei 6 maanden · verticaal: groei 1 week</span>';
+  ix.forEach(function(r){
+    var px=X(r.g6),py=Y(r.g1);
+    ctx.beginPath();ctx.arc(px,py,7.5,0,6.2832);
+    ctx.fillStyle='#15803d';ctx.fill();
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();
+    INTEL.pts.push({px:px,py:py,r:r});
+  });
+  if(lg)lg.innerHTML='<span><span class="idot" style="background:#2563eb"></span>aandeel</span><span><span class="idot" style="background:#d97706"></span>ETF</span><span><span class="idot" style="background:#15803d"></span>beursindex</span><span>horizontaal: groei 6 maanden · verticaal: groei 1 week</span>';
 }
 function renderIntel(){
   if(INTEL.lvl!=='intel')return;
@@ -1457,7 +1478,7 @@ async function loadIntel(force){
   if(!force&&INTEL.data[ch]&&Object.keys(INTEL.data[ch]).length&&Date.now()-(INTEL.dataAt[ch]||0)<30*60*1000){renderIntel();return}
   INTEL.busy=true;INTEL.note='';renderIntel();
   try{
-    var syms=(UNIVERSE[ch]||[]).map(function(u){return u.s});
+    var syms=(UNIVERSE[ch]||[]).map(function(u){return u.s}).concat(IDX.map(function(u){return u.s}));
     var res=await relay('hist',{symbols:syms});
     INTEL.data[ch]=res.quotes||{};
     INTEL.dataAt[ch]=Date.now();
