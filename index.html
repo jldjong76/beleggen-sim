@@ -151,7 +151,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 5.1 · do 17 dec 2026</span>
+  <span class="chip" id="verChip">versie 6.0 · zo 20 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
 </header>
 
@@ -163,10 +163,6 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
   <button class="tab active" data-view="degiro" id="subD">DEGIRO</button>
   <button class="tab" data-view="ibkr" id="subI">IBKR</button>
   <button class="tab" data-view="totaal" id="subT">Totaal</button>
-</nav>
-<nav class="tabs sub" id="intelTabs" style="display:none">
-  <button class="tab active" data-ich="degiro" id="intelD">DEGIRO</button>
-  <button class="tab" data-ich="ibkr" id="intelI">IBKR</button>
 </nav>
 <div id="simWrap">
 
@@ -281,10 +277,11 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 
 <div id="intelWrap" style="display:none">
   <div class="card">
-    <h2 id="intelTitle">🧠 Intel · DEGIRO <span class="hint">inzichten uit het verleden per effect · marktgegevens, onafhankelijk van je scenario</span></h2>
+    <h2 id="intelTitle">🧠 Intel · volledige beurs <span class="hint">alle hoofdfondsen van AEX, AMX, BEL 20, CAC 40, FTSE 100, FTSE 250 en S&amp;P 500 · 20 jaar dagkoersen · onafhankelijk van je scenario</span></h2>
     <div class="itoolbar">
       <button class="btn ghost" id="intelFilterBtn">🔎 Filter</button>
       <label class="iselall"><input type="checkbox" id="intelAll" checked> Alles selecteren</label>
+      <div class="fld" style="min-width:150px"><label for="ifDate">⏱ Tijdreis naar</label><input type="date" id="ifDate"></div>
       <span class="chip" id="intelCount">—</span>
       <span class="hint" id="intelAge"></span>
       <span class="hint" id="intelStat" style="flex:1;text-align:right"></span>
@@ -292,17 +289,18 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
     </div>
     <div class="ifilter" id="intelFilterBox" style="display:none">
       <div class="fld" style="min-width:150px"><label for="ifQ">Zoek (naam of symbool)</label><input type="text" id="ifQ" placeholder="bijv. ASML, Apple…" autocomplete="off"></div>
-      <div class="fld" style="min-width:110px"><label for="ifType">Soort</label><select id="ifType"><option value="alle">Alle</option><option value="a">Aandelen</option><option value="e">ETF's</option></select></div>
-      <div class="fld" style="min-width:150px"><label for="ifRegio">Regio</label><select id="ifRegio"><option value="alle">Alle</option><option value="eu">Europa</option><option value="us">Amerika's (VS/Canada)</option><option value="asia">Azië</option><option value="and">Overig</option></select></div>
+      <div class="fld" style="min-width:110px"><label for="ifType">Soort</label><select id="ifType"><option value="alle">Alle</option><option value="a">Aandelen</option><option value="e">Fondsen (ETF's)</option><option value="i">Beursindexen</option></select></div>
+      <div class="fld" style="min-width:150px"><label for="ifIdx">Index</label><select id="ifIdx"><option value="alle">Alle</option></select></div>
+      <div class="fld" style="min-width:140px"><label for="ifLand">Land</label><select id="ifLand"><option value="alle">Alle</option></select></div>
       <div class="fld" style="min-width:130px"><label for="ifG6">Groei 6 mnd min. (%)</label><input type="number" id="ifG6" step="1" placeholder="bijv. 0"></div>
       <div class="fld" style="min-width:130px"><label for="ifG1">Groei 1 week min. (%)</label><input type="number" id="ifG1" step="0.5" placeholder="bijv. 0"></div>
-      <div class="fld" style="min-width:140px"><label for="ifSort">Sorteren op</label><select id="ifSort"><option value="g6">Groei 6 mnd</option><option value="g1">Groei 1 week</option><option value="naam">Naam (A-Z)</option><option value="koers">Koers (hoog-laag)</option></select></div>
+      <div class="fld" style="min-width:140px"><label for="ifSort">Sorteren op</label><select id="ifSort"><option value="g6">Groei 6 mnd</option><option value="g1">Groei 1 week</option><option value="g1y">Groei 1 jaar</option><option value="g5y">Groei 5 jaar</option><option value="g20y">Groei 20 jaar</option><option value="naam">Naam (A-Z)</option><option value="koers">Koers (hoog-laag)</option></select></div>
       <button class="btn ghost" id="ifClear">Filter wissen</button>
     </div>
     <div class="itblwrap">
       <table class="itbl">
-        <thead><tr><th class="c">✓</th><th>Effect</th><th>Beurs</th><th class="r">Koers</th><th class="r">6 mnd</th><th class="r">1 week</th><th></th></tr></thead>
-        <tbody id="intelBody"><tr><td colspan="7" class="inote">⏳ Openen…</td></tr></tbody>
+        <thead><tr><th class="c">✓</th><th>Effect</th><th>Soort</th><th>Beurs</th><th class="r">Slot</th><th class="r">1 week</th><th class="r">6 mnd</th><th class="r">1 jaar</th><th class="r">5 jaar</th><th class="r">20 jaar</th><th class="r" id="thDD" style="display:none"></th><th class="r" id="thDDg" style="display:none"></th><th></th></tr></thead>
+        <tbody id="intelBody"><tr><td colspan="13" class="inote">⏳ Openen…</td></tr></tbody>
       </table>
     </div>
     <p class="inote" id="intelNote"></p>
@@ -312,10 +310,20 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
     <div class="chartwrap"><canvas id="intelChart" height="380"></canvas><div class="tip" id="intelTip"></div></div>
     <div class="ilegend" id="intelLegend"></div>
   </div>
+  <div class="card" id="chatCard">
+    <h2>🤖 Vraag aan Intel <span class="hint">stel een vraag over de markt in gewone taal · antwoord als tekst of als grafiek</span></h2>
+    <div class="row">
+      <div class="fld" style="flex:1;min-width:240px"><label for="chatQ">Jouw vraag</label><input type="text" id="chatQ" placeholder="bijv. Toon de S&amp;P 500 en de AEX sinds 2010, of: welke aandelen groeiden het hardst in 5 jaar?" autocomplete="off"></div>
+      <button class="btn primary" id="chatSend">Vraag stellen</button>
+    </div>
+    <div id="chatOut" class="inote"></div>
+    <div class="chartwrap" id="chatChartWrap" style="display:none"><canvas id="chatChart" height="360"></canvas><div class="tip" id="chatTip"></div></div>
+    <div class="legend" id="chatLegend"></div>
+  </div>
 </div>
 
 <footer>
-  <span class="chip">versie 5.1 · do 17 dec 2026</span><br>
+  <span class="chip">versie 6.0 · zo 20 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -324,7 +332,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
       <tr><td><b>IBKR</b></td><td>Tiered-commissie: 0,05% per order, min. €1,25, max. €29, plus geschatte beurskosten per beurs (bijv. €0,15 Xetra, €1,30 Euronext). Valuta-omrekening (automatisch) 0,03%. Rente 2,0% per jaar over het deel van de wacht boven €10.000. Fracties toegestaan.</td></tr>
       <tr><td><b>Beide</b></td><td>Storten is gratis en direct beschikbaar. Dividenden worden op de ex-dividenddatum bijgeschreven: eerst 15% dividendbelasting (vereenvoudigde bronbelasting, aparte teller), daarna valutakosten; de rest komt netto in de wacht. Dividendbelasting wordt in werkelijkheid per fonds bepaald (NL/VS 15%, Ierse ETF's 0%); hier is gekozen voor één vast tarief. Koersen van fondsen zonder beursnotering kunnen ontbreken.</td></tr>
       <tr><td><b>Scenario's</b></td><td>Elk scenario is een volledig gescheiden administratie (stortingen, posities, transacties, grafiek). Wanneer je een nieuw scenario aanmaakt, begin je met een lege portefeuille; je kunt altijd heen en weer wisselen. De 6-uurlijkse server-snapshot werkt alle scenario's bij.</td></tr>
-      <tr><td><b>Intel</b></td><td>De Intel-tabbladen bevatten een vaste lijst per kanaal (ca. 73 effecten voor DEGIRO, 89 voor IBKR) met actuele koers en groei over de afgelopen 6 maanden en de afgelopen week (bron: Yahoo Finance via de eigen koerendienst; 30 minuten cache in je browser). De spreidingsgrafiek zet de 6-maandsgroei (horizontale as) af tegen de weekgroei (verticale as): rechtsboven = groei in beide periodes, linksonder = krimp in beide. De vijf belangrijkste beursindexen (AEX, DAX, S&P 500, Nasdaq en Dow Jones) staan altijd in de grafiek als groene stippen, ook als je geen effecten aanvinkt. Intel valt buiten de scenario's: het gaat om algemene marktgegevens, niet om jouw portefeuille.</td></tr>
+      <tr><td><b>Intel</b></td><td>De Intel-tab bevat de hoofdfondsen van AEX, AMX, BEL 20, CAC 40, FTSE 100, FTSE 250 en de volledige S&P 500 (samen ca. 970 effecten), plus vijf beursindexen (AEX, DAX, S&P 500, Nasdaq, Dow Jones). De database bewaart per effect de dagelijkse slotkoers tot 20 jaar terug (bron: Yahoo Finance; ook split- en dividendgecorrigeerde koersen, zodat groeipercentages en later Data Science-onderzoek kloppen). De geschiedenis is één keer binnengehaald en wordt daarna elke ochtend automatisch aangevuld. Met "Tijdreis naar" kies je een datum en zie je de koers op die dag plus de groei sindsdien. De spreidingsgrafiek zet de 6-maandsgroei af tegen de weekgroei; beursindexen staan altijd als groene stippen. Via "Vraag aan Intel" stel je vragen in gewone taal; het antwoord verschijnt als tekst of als grafiek. Intel valt buiten de scenario's: het gaat om algemene marktgegevens, niet om jouw portefeuille, en om oefenen met monopoliegeld, niet om beleggingsadvies.</td></tr>
     </table>
   </details>
 </footer>
@@ -1125,7 +1133,7 @@ $('stortBtn').addEventListener('click',async function(){
 });
 
 /* ================= INTEL (v5.0: marktzichten per kanaal) ================= */
-var INTEL={lvl:'sim',ch:'degiro',sel:null,f:{q:'',type:'alle',regio:'alle',g6:null,g1:null,sort:'g6'},data:{},dataAt:{},busy:false,viewRows:[],pts:[],hover:null,note:''};
+var INTEL={lvl:'sim',sel:null,f:{q:'',type:'alle',idx:'alle',land:'alle',g6:null,g1:null,sort:'g6'},rows:[],rowsAt:0,byS:{},busy:false,viewRows:[],pts:[],hover:null,note:'',dd:'',ddOn:null,chatBusy:false,fOptDone:false};
 var UNIVERSE={
 degiro:[
 {s:'ASML.AS',t:'a',r:'eu'},
@@ -1293,72 +1301,75 @@ ibkr:[
 {s:'JEPI',t:'e',r:'us'},
 {s:'ARKK',t:'e',r:'us'}
 ]};
-var IDX=[{s:'^AEX',n:'AEX'},{s:'^GDAXI',n:'DAX'},{s:'^GSPC',n:'S&P 500'},{s:'^IXIC',n:'Nasdaq'},{s:'^DJI',n:'Dow Jones'}];
 var EXLBL={euronext_nl:'Euronext NL',us:'VS',ca:'Canada',xetra:'Xetra',tradegate:'Tradegate',frankfurt:'Frankfurt',lse:'Londen',other_eu:'Europa',asia:'Azië',other:'Anders'};
-function intelSel(){if(!INTEL.sel)return {};return INTEL.sel[INTEL.ch]||{}}
-function intelSaveSel(){if(!INTEL.sel)return;try{localStorage.setItem('belegsim.intel.sel',JSON.stringify(INTEL.sel))}catch(e){}}
+function intelSel(){if(!INTEL.sel)return {};return INTEL.sel}
+function intelSaveSel(){if(!INTEL.sel)return;try{localStorage.setItem('belegsim.intel.sel6',JSON.stringify(INTEL.sel))}catch(e){}}
 function intelInitSel(){
-  var st=null;try{st=JSON.parse(localStorage.getItem('belegsim.intel.sel')||'null')}catch(e){st=null}
-  if(!st||typeof st!=='object'||!st.degiro||!st.ibkr){
-    st={degiro:{},ibkr:{}};
-    UNIVERSE.degiro.forEach(function(u){st.degiro[u.s]=1});
-    UNIVERSE.ibkr.forEach(function(u){st.ibkr[u.s]=1});
-  }
-  INTEL.sel=st;
+  var st=null;try{st=JSON.parse(localStorage.getItem('belegsim.intel.sel6')||'null')}catch(e){st=null}
+  INTEL.sel=(st&&typeof st==='object'&&!Array.isArray(st))?st:null;
 }
 function intelCacheLoad(){
   try{
-    var c=JSON.parse(localStorage.getItem('belegsim.intel.cache')||'null');
-    if(c&&c.ch&&c.quotes){INTEL.data[c.ch]=c.quotes;INTEL.dataAt[c.ch]=c.at||0}
+    var c=JSON.parse(localStorage.getItem('belegsim.intel.cache6')||'null');
+    if(c&&Array.isArray(c.rows)){
+      INTEL.rows=c.rows;INTEL.rowsAt=c.at||0;INTEL.byS={};
+      INTEL.rows.forEach(function(r){INTEL.byS[r.s]=r});
+    }
   }catch(e){}
 }
 function iPct(v){if(v==null||!isFinite(v))return '—';return (v>=0?'+':'')+v.toFixed(1).replace('.',',')+'%'}
 function iPct0(v){return (v>=0?'+':'')+v.toFixed(1).replace('.',',')+'%'}
-function iPrice(d){if(!d||d.price==null||!isFinite(d.price))return '—';return (d.currency||'')+' '+d.price.toFixed(2).replace('.',',')}
-function iEx(d){if(!d||!d.exchange)return '—';return EXLBL[exGroup(d.exchange)]||d.exchange}
+function iPrice(r){if(!r||r.last_c==null||!isFinite(r.last_c))return '—';return (r.currency||'')+' '+r.last_c.toFixed(2).replace('.',',')}
+function iEx(r){if(!r||!r.exchange)return '—';return EXLBL[exGroup(r.exchange)]||r.exchange}
+function iCls(v){return (v!=null&&isFinite(v))?(v>=0?'iup':'idn'):''}
 function iTime(ms){var d=new Date(ms);function p(n){return (n<10?'0':'')+n}return p(d.getHours())+':'+p(d.getMinutes())}
-function intelRowsAll(){
-  var dat=INTEL.data[INTEL.ch]||{};
-  return (UNIVERSE[INTEL.ch]||[]).map(function(u){
-    var d=dat[u.s]||null,g6=null,g1=null;
-    if(d&&d.error)d=null;
-    if(d&&d.price!=null&&isFinite(d.price)&&d.ref6m>0)g6=(d.price/d.ref6m-1)*100;
-    if(d&&d.price!=null&&isFinite(d.price)&&d.ref1w>0)g1=(d.price/d.ref1w-1)*100;
-    return {s:u.s,t:u.t,r:u.r,d:d,g6:g6,g1:g1,name:(d&&d.name)||u.s,price:(d&&d.price!=null)?d.price:null};
-  });
-}
 function intelFiltered(){
   var f=INTEL.f,q=(f.q||'').toLowerCase();
-  var rows=intelRowsAll().filter(function(r){
+  var rows=INTEL.rows.filter(function(r){
     if(q&&r.name.toLowerCase().indexOf(q)<0&&r.s.toLowerCase().indexOf(q)<0)return false;
-    if(f.type!=='alle'&&r.t!==f.type)return false;
-    if(f.regio!=='alle'&&r.r!==f.regio)return false;
-    if(f.g6!=null&&!(r.g6!=null&&r.g6>=f.g6))return false;
-    if(f.g1!=null&&!(r.g1!=null&&r.g1>=f.g1))return false;
+    if(f.type!=='alle'&&r.typ!==f.type)return false;
+    if(f.idx!=='alle'&&(r.indices||[]).indexOf(f.idx)<0)return false;
+    if(f.land!=='alle'&&r.country!==f.land)return false;
+    if(f.g6!=null&&!(r.g6m!=null&&isFinite(r.g6m)&&r.g6m>=f.g6))return false;
+    if(f.g1!=null&&!(r.g1w!=null&&isFinite(r.g1w)&&r.g1w>=f.g1))return false;
     return true;
   });
   rows.sort(function(a,b){
-    if(INTEL.f.sort==='naam')return (a.name<b.name?-1:(a.name>b.name?1:0));
-    if(INTEL.f.sort==='koers')return ((b.price!=null?b.price:-1e12)-(a.price!=null?a.price:-1e12));
-    if(INTEL.f.sort==='g1')return ((b.g1!=null?b.g1:-1e12)-(a.g1!=null?a.g1:-1e12));
-    return ((b.g6!=null?b.g6:-1e12)-(a.g6!=null?a.g6:-1e12));
+    var k=INTEL.f.sort;
+    function gt(x,y){return ((y!=null&&isFinite(y)?y:-1e12)-(x!=null&&isFinite(x)?x:-1e12))}
+    if(k==='naam')return (a.name<b.name?-1:(a.name>b.name?1:0));
+    if(k==='koers')return gt(a.last_c,b.last_c);
+    if(k==='g1')return gt(a.g1w,b.g1w);
+    if(k==='g1y')return gt(a.g1y,b.g1y);
+    if(k==='g5y')return gt(a.g5y,b.g5y);
+    if(k==='g20y')return gt(a.g20y,b.g20y);
+    return gt(a.g6m,b.g6m);
   });
   return rows;
 }
 function intelIdxRows(){
-  var dat=INTEL.data[INTEL.ch]||{};
-  return IDX.map(function(u){
-    var d=dat[u.s]||null,g6=null,g1=null;
-    if(d&&d.error)d=null;
-    if(d&&d.price!=null&&isFinite(d.price)&&d.ref6m>0)g6=(d.price/d.ref6m-1)*100;
-    if(d&&d.price!=null&&isFinite(d.price)&&d.ref1w>0)g1=(d.price/d.ref1w-1)*100;
-    if(!d)return null;
-    return {s:u.s,t:'i',r:'',d:d,g6:g6,g1:g1,name:d.name||u.n,price:d.price};
-  }).filter(Boolean);
+  return INTEL.rows.filter(function(r){return r.typ==='i'});
+}
+function intelFillFilterOptions(){
+  var idx={},lnd={};
+  INTEL.rows.forEach(function(r){(r.indices||[]).forEach(function(i){idx[i]=1});if(r.country)lnd[r.country]=1});
+  var L={NL:'Nederland',BE:'België',FR:'Frankrijk',GB:'Groot-Brittannië',US:'Verenigde Staten',DE:'Duitsland',IE:'Ierland',CH:'Zwitserland',CA:'Canada',JP:'Japan',DK:'Denemarken',SE:'Zweden',FI:'Finland',NO:'Noorwegen',IT:'Italië',ES:'Spanje',AU:'Australië',HK:'Hongkong',SG:'Singapore'};
+  var iSel=$('ifIdx'),lSel=$('ifLand');
+  if(iSel){
+    var cur=iSel.value||'alle',hh='<option value="alle">Alle</option>';
+    Object.keys(idx).sort().forEach(function(k){hh+='<option value="'+esc(k)+'">'+esc(k)+'</option>'});
+    iSel.innerHTML=hh;iSel.value=cur;
+  }
+  if(lSel){
+    var cur2=lSel.value||'alle',h2='<option value="alle">Alle</option>';
+    Object.keys(lnd).sort().forEach(function(k){h2+='<option value="'+esc(k)+'">'+esc(L[k]||k)+'</option>'});
+    lSel.innerHTML=h2;lSel.value=cur2;
+  }
+  INTEL.fOptDone=true;
 }
 function intelToggle(sym,on){
-  if(!INTEL.sel||!INTEL.sel[INTEL.ch])return;
-  if(on)INTEL.sel[INTEL.ch][sym]=1;else delete INTEL.sel[INTEL.ch][sym];
+  if(!INTEL.sel)return;
+  if(on)INTEL.sel[sym]=1;else delete INTEL.sel[sym];
   intelSaveSel();intelSyncAll();drawIntelChart();
 }
 function intelSyncAll(){
@@ -1371,21 +1382,30 @@ function intelSyncAll(){
 }
 function renderIntelTable(){
   var sel=intelSel();
+  var hasDD=!!(INTEL.dd&&INTEL.ddOn);
   var h='';
   (INTEL.viewRows||[]).forEach(function(r,i){
     var ck=sel[r.s]?' checked':'';
-    var c6=r.g6!=null?(r.g6>=0?'iup':'idn'):'';
-    var c1=r.g1!=null?(r.g1>=0?'iup':'idn'):'';
     h+='<tr class="irow" id="irow'+i+'" data-sym="'+esc(r.s)+'"><td class="c"><input type="checkbox" class="isel" data-sym="'+esc(r.s)+'"'+ck+'></td>'
       +'<td><b>'+esc(r.name)+'</b><br><span class="isym">'+esc(r.s)+'</span></td>'
-      +'<td class="iex">'+esc(iEx(r.d))+'</td>'
-      +'<td class="num">'+esc(iPrice(r.d))+'</td>'
-      +'<td class="num '+c6+'">'+iPct(r.g6)+'</td>'
-      +'<td class="num '+c1+'">'+iPct(r.g1)+'</td>'
-      +'<td><a class="iylink" href="https://finance.yahoo.com/quote/'+encodeURIComponent(r.s)+'" target="_blank" rel="noopener" title="Yahoo Finance-pagina">🔗</a></td></tr>';
+      +'<td class="iex">'+(r.typ==='i'?'index':(r.typ==='e'?'fonds':'aandeel'))+'</td>'
+      +'<td class="iex">'+esc(iEx(r))+'</td>'
+      +'<td class="num">'+esc(iPrice(r))+(r.last_d?'<br><span class="isym">'+esc(String(r.last_d).slice(0,10))+'</span>':'')+'</td>'
+      +'<td class="num '+iCls(r.g1w)+'">'+iPct(r.g1w)+'</td>'
+      +'<td class="num '+iCls(r.g6m)+'">'+iPct(r.g6m)+'</td>'
+      +'<td class="num '+iCls(r.g1y)+'">'+iPct(r.g1y)+'</td>'
+      +'<td class="num '+iCls(r.g5y)+'">'+iPct(r.g5y)+'</td>'
+      +'<td class="num '+iCls(r.g20y)+'">'+iPct(r.g20y)+'</td>';
+    if(hasDD){
+      var cl=INTEL.ddOn[r.s];
+      var ddg=(cl&&cl.a>0&&isFinite(cl.a)&&r.last_a!=null&&isFinite(r.last_a)&&r.last_a>0)?((r.last_a/cl.a-1)*100):null;
+      h+='<td class="num">'+((cl&&cl.c!=null&&isFinite(cl.c))?esc((r.currency||'')+' '+cl.c.toFixed(2).replace('.',',')):'—')+'</td>'
+        +'<td class="num '+iCls(ddg)+'">'+iPct(ddg)+'</td>';
+    }
+    h+='<td><a class="iylink" href="https://finance.yahoo.com/quote/'+encodeURIComponent(r.s)+'" target="_blank" rel="noopener" title="Yahoo Finance-pagina">🔗</a></td></tr>';
   });
-  if(!(INTEL.viewRows||[]).length)h='<tr><td colspan="7" class="inote">Geen effecten gevonden bij deze filters.</td></tr>';
-  if(INTEL.busy)h='<tr><td colspan="7" class="inote">⏳ Groei-gegevens laden via de koerendienst…</td></tr>'+h;
+  if(!(INTEL.viewRows||[]).length)h='<tr><td colspan="13" class="inote">Geen effecten gevonden bij deze filters.</td></tr>';
+  if(INTEL.busy)h='<tr><td colspan="13" class="inote">⏳ Dagkoersen laden uit de database…</td></tr>'+h;
   $('intelBody').innerHTML=h;
 }
 function drawIntelChart(){
@@ -1400,8 +1420,8 @@ function drawIntelChart(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,W,H);
   var sel=intelSel();
-  var pts=(INTEL.viewRows||[]).filter(function(r){return sel[r.s]&&r.g6!=null&&isFinite(r.g6)&&r.g1!=null&&isFinite(r.g1)});
-  var ix=intelIdxRows().filter(function(r){return r.g6!=null&&isFinite(r.g6)&&r.g1!=null&&isFinite(r.g1)});
+  var pts=(INTEL.viewRows||[]).filter(function(r){return sel[r.s]&&r.typ!=='i'&&r.g6m!=null&&isFinite(r.g6m)&&r.g1w!=null&&isFinite(r.g1w)});
+  var ix=intelIdxRows().filter(function(r){return r.g6m!=null&&isFinite(r.g6m)&&r.g1w!=null&&isFinite(r.g1w)});
   INTEL.pts=[];
   var lg=$('intelLegend');
   if(!pts.length&&!ix.length){
@@ -1411,7 +1431,7 @@ function drawIntelChart(){
     return;
   }
   var allp=pts.concat(ix);
-  var xs=allp.map(function(r){return r.g6}),ys=allp.map(function(r){return r.g1});
+  var xs=allp.map(function(r){return r.g6m}),ys=allp.map(function(r){return r.g1w});
   var minx=Math.min.apply(null,xs),maxx=Math.max.apply(null,xs);
   var miny=Math.min.apply(null,ys),maxy=Math.max.apply(null,ys);
   var spx=(maxx-minx)||Math.max(1,Math.abs(maxx)*0.1)||1;
@@ -1441,14 +1461,14 @@ function drawIntelChart(){
   ctx.textAlign='left';ctx.fillText('groei 6 maanden →',pad.l+6,H-8);
   ctx.textAlign='right';ctx.fillText('↑ groei 1 week',W-pad.r,pad.t-6);
   pts.forEach(function(r){
-    var px=X(r.g6),py=Y(r.g1);
+    var px=X(r.g6m),py=Y(r.g1w);
     ctx.beginPath();ctx.arc(px,py,7.5,0,6.2832);
-    ctx.fillStyle=r.t==='e'?'#d97706':'#2563eb';ctx.fill();
+    ctx.fillStyle=r.typ==='e'?'#d97706':'#2563eb';ctx.fill();
     ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();
     INTEL.pts.push({px:px,py:py,r:r});
   });
   ix.forEach(function(r){
-    var px=X(r.g6),py=Y(r.g1);
+    var px=X(r.g6m),py=Y(r.g1w);
     ctx.beginPath();ctx.arc(px,py,7.5,0,6.2832);
     ctx.fillStyle='#15803d';ctx.fill();
     ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();
@@ -1458,54 +1478,177 @@ function drawIntelChart(){
 }
 function renderIntel(){
   if(INTEL.lvl!=='intel')return;
-  var t=$('intelTitle');
-  if(t)t.innerHTML='🧠 Intel · '+(CH[INTEL.ch]||{label:INTEL.ch}).label+' <span class="hint">inzichten uit het verleden per effect · marktgegevens, onafhankelijk van je scenario</span>';
   INTEL.viewRows=intelFiltered();
   renderIntelTable();
   intelSyncAll();
   drawIntelChart();
+  if(INTEL.rows.length&&!INTEL.fOptDone)intelFillFilterOptions();
   var age=$('intelAge');
-  if(age)age.textContent=(INTEL.dataAt[INTEL.ch]&&!INTEL.busy)?('groei-gegevens van '+iTime(INTEL.dataAt[INTEL.ch])):'';
+  if(age)age.textContent=INTEL.rowsAt?('gegevens van '+iTime(INTEL.rowsAt)):'';
   var st=$('intelStat');
-  if(st)st.textContent=INTEL.busy?'⏳ laden…':((INTEL.data[INTEL.ch]&&Object.keys(INTEL.data[INTEL.ch]).length)?'':'nog geen gegevens');
+  if(st)st.textContent=INTEL.busy?'⏳ laden…':(INTEL.rows.length?(INTEL.rows.length+' effecten · 20 jaar dagkoersen · dagelijks bijgewerkt'):'nog geen gegevens');
   var nn=$('intelNote');
   if(nn)nn.textContent=INTEL.note||'';
+  var hasDD=!!(INTEL.dd&&INTEL.ddOn);
+  var t1=$('thDD'),t2=$('thDDg');
+  if(t1){t1.textContent='Koers op '+INTEL.dd;t1.style.display=hasDD?'':'none'}
+  if(t2){t2.textContent='Groei sinds '+INTEL.dd;t2.style.display=hasDD?'':'none'}
 }
 async function loadIntel(force){
   if(INTEL.lvl!=='intel')return;
   if(INTEL.busy)return;
-  var ch=INTEL.ch;
-  if(!force&&INTEL.data[ch]&&Object.keys(INTEL.data[ch]).length&&Date.now()-(INTEL.dataAt[ch]||0)<30*60*1000){renderIntel();return}
+  if(!INTEL.sel&&INTEL.rows.length){INTEL.sel={};INTEL.rows.forEach(function(r){INTEL.sel[r.s]=1});intelSaveSel()}
+  if(!force&&INTEL.rows.length&&Date.now()-(INTEL.rowsAt||0)<30*60*1000){renderIntel();return}
   INTEL.busy=true;INTEL.note='';renderIntel();
   try{
-    var syms=(UNIVERSE[ch]||[]).map(function(u){return u.s}).concat(IDX.map(function(u){return u.s}));
-    var res=await relay('hist',{symbols:syms});
-    INTEL.data[ch]=res.quotes||{};
-    INTEL.dataAt[ch]=Date.now();
-    try{localStorage.setItem('belegsim.intel.cache',JSON.stringify({ch:ch,quotes:INTEL.data[ch],at:INTEL.dataAt[ch]}))}catch(e){}
-  }catch(e){INTEL.note='Kon de groei-gegevens niet laden: '+(e&&e.message?e.message:e)}
+    var raw=[],off=0;
+    for(var g=0;g<8;g++){
+      var part=await sbGet('belegsim_growth','select=symbol,name,country,currency,exchange,indices,sector,typ,last_d,last_c,last_a,g1w,g6m,g1y,g5y,g20y&order=symbol.asc&limit=1000&offset='+off);
+      raw=raw.concat(part||[]);
+      if(!part||part.length<1000)break;
+      off+=part.length;
+    }
+    INTEL.rows=raw.map(function(r){return {s:r.symbol,name:r.name||r.symbol,country:r.country||'',currency:r.currency||'',exchange:r.exchange||'',indices:r.indices||[],sector:r.sector||'',typ:r.typ||'a',last_d:r.last_d,last_c:r.last_c,last_a:r.last_a,g1w:r.g1w,g6m:r.g6m,g1y:r.g1y,g5y:r.g5y,g20y:r.g20y}});
+    INTEL.rowsAt=Date.now();
+    INTEL.byS={};INTEL.rows.forEach(function(r){INTEL.byS[r.s]=r});
+    if(!INTEL.sel){INTEL.sel={};INTEL.rows.forEach(function(r){INTEL.sel[r.s]=1});intelSaveSel()}
+    intelFillFilterOptions();
+    try{localStorage.setItem('belegsim.intel.cache6',JSON.stringify({rows:INTEL.rows,at:INTEL.rowsAt}))}catch(e){}
+  }catch(e){INTEL.note='Kon de gegevens niet laden: '+(e&&e.message?e.message:e)}
   INTEL.busy=false;renderIntel();
+  if(INTEL.dd)loadCloseOn(INTEL.dd);
+}
+async function loadCloseOn(dd){
+  INTEL.dd=dd;
+  if(!dd){INTEL.ddOn=null;renderIntel();return}
+  INTEL.ddOn=null;renderIntel();
+  try{
+    var rows=await sbGet('rpc/belegsim_close_on','dd='+encodeURIComponent(dd));
+    var m={};(rows||[]).forEach(function(r){m[r.symbol]={c:Number(r.c),a:Number(r.a)}});
+    INTEL.ddOn=m;
+  }catch(e){INTEL.note='Kon de koersen op '+dd+' niet laden: '+(e&&e.message?e.message:e)}
+  renderIntel();
+}
+async function chatSend(){
+  var inp=$('chatQ');
+  var q=((inp&&inp.value)||'').trim();
+  if(!q||INTEL.chatBusy)return;
+  INTEL.chatBusy=true;
+  var out=$('chatOut'),wrap=$('chatChartWrap'),lg=$('chatLegend');
+  if(out)out.textContent='⏳ Intel denkt na over je vraag…';
+  if(wrap)wrap.style.display='none';
+  if(lg)lg.innerHTML='';
+  try{
+    var res=await relay('chat',{q:q});
+    if(res&&res.error==='chat_nog_niet_geactiveerd'){
+      if(out)out.textContent='De chat is nog niet geactiveerd: er is nog geen Mistral API-key gezet. Zodra die eenmalig in de database staat (belegsim_meta), werkt dit venster vanzelf.';
+    }else if(res&&res.error){
+      if(out)out.textContent='Er ging iets mis bij de vraag ('+res.error+'). Probeer het nog eens.';
+    }else if(res&&res.chat){
+      await chatRender(res.chat);
+    }else{
+      if(out)out.textContent='Onverwacht antwoord van de koerendienst.';
+    }
+  }catch(e){
+    if(out)out.textContent='Er ging iets mis: '+(e&&e.message?e.message:e);
+  }
+  INTEL.chatBusy=false;
+}
+async function chatRender(ch){
+  var out=$('chatOut'),wrap=$('chatChartWrap');
+  if(ch.type!=='chart'){
+    if(wrap)wrap.style.display='none';
+    if(out)out.innerHTML='<p style="margin:6px 0;white-space:pre-wrap">'+esc(ch.answer||'(geen antwoord)')+'</p>';
+    return;
+  }
+  var syms=(ch.symbols||[]).slice(0,8);
+  var from=String(ch.from||'2006-12-20').slice(0,10),to=String(ch.to||new Date().toISOString().slice(0,10)).slice(0,10);
+  var bekend=syms.filter(function(s){return INTEL.byS[s]});
+  var onbekend=syms.filter(function(s){return !INTEL.byS[s]});
+  var intro=esc(ch.title||'')+(ch.answer?' · '+esc(ch.answer):'');
+  if(onbekend.length)intro+=(intro?' · ':'')+'niet in universum: '+esc(onbekend.join(', '));
+  if(out)out.innerHTML='<p style="margin:6px 0">'+intro+'</p>';
+  if(!bekend.length){if(wrap)wrap.style.display='none';return}
+  var series=[];
+  for(var i=0;i<bekend.length;i++){
+    var rows=await chatSeries(bekend[i],from,to);
+    if(rows.length)series.push({s:bekend[i],rows:rows});
+  }
+  if(!series.length){if(out)out.innerHTML+='<p>Geen koersgegevens gevonden in deze periode.</p>';if(wrap)wrap.style.display='none';return}
+  chatDraw(series,ch.metric==='return');
+}
+async function chatSeries(sym,from,to){
+  var out=[],off=0;
+  for(var g=0;g<12;g++){
+    var rows=await sbGet('belegsim_prices','select=d,c,a&symbol=eq.'+encodeURIComponent(sym)+'&d=gte.'+from+'&d=lte.'+to+'&order=d.asc&limit=1000&offset='+off);
+    out=out.concat(rows||[]);
+    if(!rows||rows.length<1000)break;
+    off+=rows.length;
+  }
+  return out;
+}
+function chatDraw(series,isReturn){
+  var wrap=$('chatChartWrap'),cv=$('chatChart'),lg=$('chatLegend');
+  if(!wrap||!cv)return;
+  var W=Math.max(320,((cv.parentNode&&cv.parentNode.clientWidth)||900)),H=360;
+  var dpr=1;try{dpr=window.devicePixelRatio||1}catch(e){dpr=1}
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  try{cv.style.width=W+'px';cv.style.height=H+'px'}catch(e){}
+  var ctx=null;try{ctx=cv.getContext('2d')}catch(e){}
+  if(!ctx)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  var colors=['#2563eb','#d97706','#15803d','#7c3aed','#e11d48','#0d9488','#b45309','#475569'];
+  var t0=null,t1=null;
+  series.forEach(function(se){
+    var pts=se.rows.map(function(r){return {d:String(r.d).slice(0,10),y:(isReturn?Number(r.a):Number(r.c))}});
+    if(isReturn&&pts.length&&pts[0].y>0){var b=pts[0].y;pts=pts.map(function(p){return {d:p.d,y:100*p.y/b}})}
+    se.pts=pts;
+    pts.forEach(function(p){if(t0===null||p.d<t0)t0=p.d;if(t1===null||p.d>t1)t1=p.d});
+  });
+  if(t0===null){if(wrap)wrap.style.display='none';return}
+  var lo=Infinity,hi=-Infinity;
+  series.forEach(function(se){se.pts.forEach(function(p){if(isFinite(p.y)){if(p.y<lo)lo=p.y;if(p.y>hi)hi=p.y}})});
+  if(!isFinite(lo)){lo=0;hi=1}
+  if(hi<=lo)hi=lo+1;
+  var sp=(hi-lo)*0.06;lo-=sp;hi+=sp;
+  var pad={l:66,r:20,t:18,b:40};
+  function CX(d){var a=Date.parse(t0+'T00:00:00Z'),b=Date.parse(t1+'T00:00:00Z'),x=Date.parse(d+'T00:00:00Z');return pad.l+((x-a)/((b-a)||1))*(W-pad.l-pad.r)}
+  function CY(v){return H-pad.b-((v-lo)/((hi-lo)||1))*(H-pad.t-pad.b)}
+  ctx.font='11px -apple-system,Segoe UI,sans-serif';
+  var i,v;
+  for(i=0;i<=5;i++){
+    v=lo+(hi-lo)*i/5;
+    ctx.strokeStyle='#e8edf3';ctx.beginPath();ctx.moveTo(CX(t0),CY(v));ctx.lineTo(W-pad.r,CY(v));ctx.stroke();
+    ctx.fillStyle='#5b6b7f';ctx.textAlign='right';ctx.fillText(isReturn?String(Math.round(v)):v.toFixed(v<10?2:0).replace('.',','),pad.l-8,CY(v)+4);
+  }
+  var a0=Date.parse(t0+'T00:00:00Z'),a1=Date.parse(t1+'T00:00:00Z');
+  for(i=0;i<=4;i++){
+    var ds=new Date(a0+(a1-a0)*i/4).toISOString().slice(0,10);
+    ctx.strokeStyle='#e8edf3';ctx.beginPath();ctx.moveTo(CX(ds),pad.t);ctx.lineTo(CX(ds),H-pad.b);ctx.stroke();
+    ctx.fillStyle='#5b6b7f';ctx.textAlign='center';ctx.fillText(ds.slice(0,7),CX(ds),H-pad.b+16);
+  }
+  series.forEach(function(se,si){
+    ctx.strokeStyle=colors[si%colors.length];ctx.lineWidth=2;ctx.beginPath();
+    se.pts.forEach(function(p,i2){var px=CX(p.d),py=CY(p.y);if(i2===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)});
+    ctx.stroke();
+  });
+  if(wrap)wrap.style.display='';
+  if(lg)lg.innerHTML=series.map(function(se,si){return '<span><span class="idot" style="background:'+colors[si%colors.length]+'"></span>'+esc(se.s)+'</span>'}).join('')+'<span>'+(isReturn?'geïndiceerd (start=100, dividend-gecorrigeerd)':'slotkoers')+' · '+esc(t0)+' t/m '+esc(t1)+'</span>';
 }
 function intelSetLevel(l){
   INTEL.lvl=l;
   var a=$('lvlSim'),b=$('lvlIntel');
   if(a)a.classList.toggle('active',l==='sim');
   if(b)b.classList.toggle('active',l==='intel');
-  var st=$('simTabs'),it=$('intelTabs'),sw=$('simWrap'),iw=$('intelWrap');
+  var st=$('simTabs'),sw=$('simWrap'),iw=$('intelWrap');
   if(st)st.style.display=l==='sim'?'':'none';
-  if(it)it.style.display=l==='intel'?'':'none';
   if(sw)sw.style.display=l==='sim'?'':'none';
   if(iw)iw.style.display=l==='intel'?'':'none';
   if(l==='intel')loadIntel(false);
   renderAll();
 }
-function intelSetCh(ch){
-  INTEL.ch=ch;
-  var a=$('intelD'),b=$('intelI');
-  if(a)a.classList.toggle('active',ch==='degiro');
-  if(b)b.classList.toggle('active',ch==='ibkr');
-  loadIntel(false);
-}
+
 function intelRowFor(sym){
   var idx=-1;(INTEL.viewRows||[]).forEach(function(r,i){if(r.s===sym)idx=i});
   if(idx<0)return null;
@@ -1544,13 +1687,14 @@ function intelRowFor(sym){
     bx.style.display=open?'':'none';
     fb.textContent='🔎 Filter';
   });
-  ['ifQ','ifType','ifRegio','ifG6','ifG1','ifSort'].forEach(function(id){
+  ['ifQ','ifType','ifIdx','ifLand','ifG6','ifG1','ifSort'].forEach(function(id){
     var el=$(id);if(!el)return;
     var ev=(id==='ifQ')?'input':'change';
     el.addEventListener(ev,function(){
       INTEL.f.q=$('ifQ').value||'';
       INTEL.f.type=$('ifType').value||'alle';
-      INTEL.f.regio=$('ifRegio').value||'alle';
+      INTEL.f.idx=$('ifIdx').value||'alle';
+      INTEL.f.land=$('ifLand').value||'alle';
       var g6=parseFloat($('ifG6').value);INTEL.f.g6=isFinite(g6)?g6:null;
       var g1=parseFloat($('ifG1').value);INTEL.f.g1=isFinite(g1)?g1:null;
       INTEL.f.sort=$('ifSort').value||'g6';
@@ -1559,12 +1703,21 @@ function intelRowFor(sym){
   });
   var cl=$('ifClear');
   if(cl)cl.addEventListener('click',function(){
-    $('ifQ').value='';$('ifType').value='alle';$('ifRegio').value='alle';$('ifG6').value='';$('ifG1').value='';$('ifSort').value='g6';
-    INTEL.f={q:'',type:'alle',regio:'alle',g6:null,g1:null,sort:'g6'};
+    $('ifQ').value='';$('ifType').value='alle';$('ifIdx').value='alle';$('ifLand').value='alle';$('ifG6').value='';$('ifG1').value='';$('ifSort').value='g6';
+    INTEL.f={q:'',type:'alle',idx:'alle',land:'alle',g6:null,g1:null,sort:'g6'};
     renderIntel();
   });
   var rf=$('intelRefresh');
   if(rf)rf.addEventListener('click',function(){loadIntel(true)});
+  var dte=$('ifDate');
+  if(dte)dte.addEventListener('change',function(){
+    var v=dte.value||'';
+    if(v)loadCloseOn(v);else{INTEL.dd='';INTEL.ddOn=null;renderIntel()}
+  });
+  var csend=$('chatSend');
+  if(csend)csend.addEventListener('click',function(){chatSend()});
+  var cin=$('chatQ');
+  if(cin)cin.addEventListener('keydown',function(e){if(e&&e.key==='Enter')chatSend()});
   var cv=$('intelChart');
   if(cv){
     cv.addEventListener('mousemove',function(e){
@@ -1576,12 +1729,12 @@ function intelRowFor(sym){
       var tip=$('intelTip');
       if(!best){INTEL.hover=null;if(tip)tip.style.display='none';cv.style.cursor='default';return}
       INTEL.hover=best;
-      var rr=best.r,d=rr.d||{};
+      var rr=best.r;
       if(tip){
         tip.innerHTML='<b>'+esc(rr.name)+'</b> <span class="isym">'+esc(rr.s)+'</span><br>'
-          +'koers: '+esc(iPrice(d))+'<br>'
-          +'beurs: '+esc(iEx(d))+'<br>'
-          +'6 maanden: '+iPct(rr.g6)+' · 1 week: '+iPct(rr.g1);
+          +'slot: '+esc(iPrice(rr))+'<br>'
+          +'beurs: '+esc(iEx(rr))+'<br>'
+          +'1 week: '+iPct(rr.g1w)+' · 6 mnd: '+iPct(rr.g6m)+' · 1 jaar: '+iPct(rr.g1y)+' · 5 jaar: '+iPct(rr.g5y)+' · 20 jaar: '+iPct(rr.g20y);
         tip.style.display='block';
         var maxw=(cv.parentNode&&cv.parentNode.clientWidth)||900;
         var tx=best.px+14;if(tx>maxw-200)tx=Math.max(4,best.px-210);
@@ -1616,8 +1769,6 @@ $('lvlIntel').addEventListener('click',function(){intelSetLevel('intel')});
 $('subD').addEventListener('click',function(){simSetView('degiro')});
 $('subI').addEventListener('click',function(){simSetView('ibkr')});
 $('subT').addEventListener('click',function(){simSetView('totaal')});
-$('intelD').addEventListener('click',function(){intelSetCh('degiro')});
-$('intelI').addEventListener('click',function(){intelSetCh('ibkr')});
 
 
 /* ================= INIT ================= */
