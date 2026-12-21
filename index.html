@@ -151,7 +151,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 6.2 · ma 21 dec 2026</span>
+  <span class="chip" id="verChip">versie 6.3 · ma 21 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
 </header>
 
@@ -323,7 +323,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <footer>
-  <span class="chip">versie 6.2 · ma 21 dec 2026</span><br>
+  <span class="chip">versie 6.3 · ma 21 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -1442,6 +1442,7 @@ function drawIntelChart(){
   var spy=(maxy-miny)||Math.max(1,Math.abs(maxy)*0.1)||1;
   var lox=minx-spx*0.08,hix=maxx+spx*0.08;
   var loy=miny-spy*0.08,hiy=maxy+spy*0.08;
+  if(lox>0)lox=0;if(hix<0)hix=0;if(loy>0)loy=0;if(hiy<0)hiy=0;
   var pad={l:58,r:20,t:20,b:44};
   function X(v){return pad.l+((v-lox)/(hix-lox))*(W-pad.l-pad.r)}
   function Y(v){return H-pad.b-((v-loy)/(hiy-loy))*(H-pad.t-pad.b)}
@@ -1558,8 +1559,40 @@ async function chatSend(){
   }
   INTEL.chatBusy=false;
 }
+function chatApplySelect(ch){
+  var f=INTEL.f;
+  f.q=String(ch.q||'');
+  f.type=(ch.soort==='a'||ch.soort==='e'||ch.soort==='i')?ch.soort:'alle';
+  f.idx=String(ch.idx||'alle');
+  f.land=String(ch.land||'alle');
+  f.g6=(ch.g6!=null&&isFinite(Number(ch.g6)))?Number(ch.g6):null;
+  f.g1=(ch.g1!=null&&isFinite(Number(ch.g1)))?Number(ch.g1):null;
+  f.sort=String(ch.sort||'g6');
+  var e1=$('ifQ');if(e1)e1.value=f.q;
+  var e2=$('ifType');if(e2)e2.value=f.type;
+  var e3=$('ifIdx');if(e3)e3.value=f.idx;
+  var e4=$('ifLand');if(e4)e4.value=f.land;
+  var e5=$('ifG6');if(e5)e5.value=(f.g6!=null?f.g6:'');
+  var e6=$('ifG1');if(e6)e6.value=(f.g1!=null?f.g1:'');
+  var e7=$('ifSort');if(e7)e7.value=f.sort;
+  if(ch.alle){INTEL.sel={};INTEL.rows.forEach(function(r){INTEL.sel[r.s]=1})}
+  else if(Array.isArray(ch.symbols)&&ch.symbols.length){
+    var ns={},nn=0;
+    ch.symbols.forEach(function(s){if(INTEL.byS[s]){ns[s]=1;nn++}});
+    if(nn)INTEL.sel=ns;
+  }
+  intelSaveSel();
+}
 async function chatRender(ch){
   var out=$('chatOut'),wrap=$('chatChartWrap');
+  if(ch.type==='select'){
+    if(wrap)wrap.style.display='none';
+    chatApplySelect(ch);
+    var nSel=Object.keys(intelSel()).length;
+    if(out)out.innerHTML='<p style="margin:6px 0">'+esc(ch.answer||'Selectie bijgewerkt.')+'</p><p class="isym">'+esc(String(nSel))+' effecten geselecteerd · filters toegepast op de tabel</p>';
+    renderIntel();
+    return;
+  }
   if(ch.type!=='chart'){
     if(wrap)wrap.style.display='none';
     if(out)out.innerHTML='<p style="margin:6px 0;white-space:pre-wrap">'+esc(ch.answer||'(geen antwoord)')+'</p>';
