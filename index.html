@@ -151,7 +151,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 6.0 · zo 20 dec 2026</span>
+  <span class="chip" id="verChip">versie 6.1 · ma 21 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
 </header>
 
@@ -323,7 +323,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <footer>
-  <span class="chip">versie 6.0 · zo 20 dec 2026</span><br>
+  <span class="chip">versie 6.1 · ma 21 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -1004,6 +1004,10 @@ async function doZoek(q){
     if(qr&&qr.quotes){
       Object.keys(qr.quotes).forEach(function(s){quotes[s]=qr.quotes[s]});
       Object.keys(qr.rates||{}).forEach(function(c){rates[c]=qr.rates[c]});
+      var miss={},mc;
+      Object.keys(qr.quotes).forEach(function(s){var c=qr.quotes[s].currency;if(c&&c!=='EUR'&&!(num(rates[c])>0))miss[c]=1});
+      mc=Object.keys(miss);
+      if(mc.length){try{var fr=await relay('quotes',{symbols:[],currencies:mc});if(fr&&fr.rates)Object.keys(fr.rates).forEach(function(c){rates[c]=fr.rates[c]})}catch(e2){}}
       renderZoekres(qr);
     }
   }catch(e){}
@@ -1021,7 +1025,7 @@ async function pickBuyEffect(symbol,name,exchange,type){
     var q=res.quotes&&res.quotes[symbol];
     if(q&&!q.error){
       quotes[symbol]=q;
-      if(q.currency&&q.currency!=='EUR'&&res.rates&&res.rates[q.currency]!=null)rates[q.currency]=res.rates[q.currency];
+      if(q.currency&&q.currency!=='EUR'&&!(num(rates[q.currency])>0)){try{var fr=await relay('quotes',{symbols:[],currencies:[q.currency]});if(fr&&fr.rates&&fr.rates[q.currency]!=null)rates[q.currency]=fr.rates[q.currency]}catch(e2){}}
       buySel.currency=q.currency;
     }
   }catch(e){}
