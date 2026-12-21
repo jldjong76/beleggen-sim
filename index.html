@@ -151,7 +151,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 6.4 · ma 21 dec 2026</span>
+  <span class="chip" id="verChip">versie 6.5 · ma 21 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
 </header>
 
@@ -323,7 +323,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <footer>
-  <span class="chip">versie 6.4 · ma 21 dec 2026</span><br>
+  <span class="chip">versie 6.5 · ma 21 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -1314,7 +1314,7 @@ function intelInitSel(){
 }
 function intelCacheLoad(){
   try{
-    var c=JSON.parse(localStorage.getItem('belegsim.intel.cache8')||'null');
+    var c=JSON.parse(localStorage.getItem('belegsim.intel.cache9')||'null');
     if(c&&Array.isArray(c.rows)){
       INTEL.rows=c.rows;INTEL.rowsAt=c.at||0;INTEL.byS={};
       INTEL.rows.forEach(function(r){INTEL.byS[r.s]=r});
@@ -1513,12 +1513,12 @@ async function loadIntel(force){
       if(!part||part.length<1000)break;
       off+=part.length;
     }
-    INTEL.rows=raw.map(function(r){return {s:r.symbol,name:r.name||r.symbol,country:r.country||'',currency:r.currency||'',exchange:r.exchange||'',indices:r.indices||[],sector:r.sector||'',typ:r.typ||'a',last_d:r.last_d,last_c:r.last_c,last_a:r.last_a,g1w:r.g1w,g6m:r.g6m,g1y:r.g1y,g5y:r.g5y,g20y:r.g20y}});
+    INTEL.rows=raw.map(function(r){return {s:r.symbol,name:r.name||r.symbol,country:r.country||'',currency:r.currency||'',exchange:r.exchange||'',indices:r.indices||[],sector:r.sector||'',typ:(r.typ==='i'||r.typ==='index')?'i':((r.typ==='e'||r.typ==='fund'||r.typ==='etf')?'e':'a'),last_d:r.last_d,last_c:r.last_c,last_a:r.last_a,g1w:r.g1w,g6m:r.g6m,g1y:r.g1y,g5y:r.g5y,g20y:r.g20y}});
     INTEL.rowsAt=Date.now();
     INTEL.byS={};INTEL.rows.forEach(function(r){INTEL.byS[r.s]=r});
     if(!INTEL.sel){INTEL.sel={};INTEL.rows.forEach(function(r){INTEL.sel[r.s]=1});intelSaveSel()}
     intelFillFilterOptions();
-    try{localStorage.setItem('belegsim.intel.cache8',JSON.stringify({rows:INTEL.rows,at:INTEL.rowsAt}))}catch(e){}
+    try{localStorage.setItem('belegsim.intel.cache9',JSON.stringify({rows:INTEL.rows,at:INTEL.rowsAt}))}catch(e){}
   }catch(e){INTEL.note='Kon de gegevens niet laden: '+(e&&e.message?e.message:e)}
   INTEL.busy=false;renderIntel();
   if(INTEL.dd)loadCloseOn(INTEL.dd);
