@@ -151,7 +151,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 6.1 · ma 21 dec 2026</span>
+  <span class="chip" id="verChip">versie 6.2 · ma 21 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
 </header>
 
@@ -323,7 +323,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <footer>
-  <span class="chip">versie 6.1 · ma 21 dec 2026</span><br>
+  <span class="chip">versie 6.2 · ma 21 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -522,7 +522,7 @@ function states(){
 /* ================= RELAY / KOERSEN ================= */
 async function relay(action,payload){
   var r=await fetch(RELAY_URL+'?k='+RELAY_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:action},payload||{}))});
-  if(!r.ok)throw new Error('koerendienst onbereikbaar ('+r.status+')');
+  if(!r.ok)throw new Error('koersendienst onbereikbaar ('+r.status+')');
   return r.json();
 }
 function neededSymbols(){
@@ -1314,7 +1314,7 @@ function intelInitSel(){
 }
 function intelCacheLoad(){
   try{
-    var c=JSON.parse(localStorage.getItem('belegsim.intel.cache6')||'null');
+    var c=JSON.parse(localStorage.getItem('belegsim.intel.cache7')||'null');
     if(c&&Array.isArray(c.rows)){
       INTEL.rows=c.rows;INTEL.rowsAt=c.at||0;INTEL.byS={};
       INTEL.rows.forEach(function(r){INTEL.byS[r.s]=r});
@@ -1517,7 +1517,7 @@ async function loadIntel(force){
     INTEL.byS={};INTEL.rows.forEach(function(r){INTEL.byS[r.s]=r});
     if(!INTEL.sel){INTEL.sel={};INTEL.rows.forEach(function(r){INTEL.sel[r.s]=1});intelSaveSel()}
     intelFillFilterOptions();
-    try{localStorage.setItem('belegsim.intel.cache6',JSON.stringify({rows:INTEL.rows,at:INTEL.rowsAt}))}catch(e){}
+    try{localStorage.setItem('belegsim.intel.cache7',JSON.stringify({rows:INTEL.rows,at:INTEL.rowsAt}))}catch(e){}
   }catch(e){INTEL.note='Kon de gegevens niet laden: '+(e&&e.message?e.message:e)}
   INTEL.busy=false;renderIntel();
   if(INTEL.dd)loadCloseOn(INTEL.dd);
@@ -1551,7 +1551,7 @@ async function chatSend(){
     }else if(res&&res.chat){
       await chatRender(res.chat);
     }else{
-      if(out)out.textContent='Onverwacht antwoord van de koerendienst.';
+      if(out)out.textContent='Onverwacht antwoord van de koersendienst.';
     }
   }catch(e){
     if(out)out.textContent='Er ging iets mis: '+(e&&e.message?e.message:e);
