@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f172a">
 <title>Beleggingssimulator</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ð</text></svg>">
 <style>
 :root{
   --bg:#f2f5f9; --card:#ffffff; --ink:#0f172a; --mut:#5b6b7f; --line:#e2e8f0;
@@ -149,15 +149,15 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <div class="wrap">
 
 <header class="top">
-  <h1>📈 Beleggingssimulator</h1>
+  <h1>ð Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 6.3 · ma 21 dec 2026</span>
+  <span class="chip" id="verChip">versie 6.4 Â· ma 21 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
 </header>
 
 <nav class="tabs lvl" id="lvl1">
   <button class="tab active" data-lvl="sim" id="lvlSim">Simulatie</button>
-  <button class="tab" data-lvl="intel" id="lvlIntel">🧠 Intel</button>
+  <button class="tab" data-lvl="intel" id="lvlIntel">ð§  Intel</button>
 </nav>
 <nav class="tabs sub" id="simTabs">
   <button class="tab active" data-view="degiro" id="subD">DEGIRO</button>
@@ -168,15 +168,15 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 
 
 <div class="card" id="scenbar">
-  <h2>🎛️ Scenario <span class="hint">elk scenario heeft eigen stortingen, posities, historie en transacties</span></h2>
+  <h2>ðï¸ Scenario <span class="hint">elk scenario heeft eigen stortingen, posities, historie en transacties</span></h2>
   <div class="row">
     <div class="fld" style="flex:1;min-width:220px">
       <label for="scenSel">Actief scenario</label>
       <select id="scenSel"></select>
     </div>
-    <button class="btn ghost" id="scenNew">＋ Nieuw</button>
-    <button class="btn ghost" id="scenRename">✎ Naam</button>
-    <button class="btn ghost" id="scenDel">🗑 Wissen</button>
+    <button class="btn ghost" id="scenNew">ï¼ Nieuw</button>
+    <button class="btn ghost" id="scenRename">â Naam</button>
+    <button class="btn ghost" id="scenDel">ð Wissen</button>
   </div>
   <div class="row" id="scenEdit" style="display:none">
     <div class="fld" style="flex:1;min-width:180px">
@@ -192,10 +192,10 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <div class="stats" id="stats"></div>
 
 <div class="card" id="stortcard">
-  <h2>💶 Geld storten <span class="hint">direct beschikbaar in de wacht</span></h2>
+  <h2>ð¶ Geld storten <span class="hint">direct beschikbaar in de wacht</span></h2>
   <div class="row">
     <div class="fld" style="flex:1;min-width:180px">
-      <label for="stortBedrag">Bedrag (€)</label>
+      <label for="stortBedrag">Bedrag (â¬)</label>
       <input type="number" id="stortBedrag" min="1" step="0.01" placeholder="bijv. 500">
     </div>
     <button class="btn primary" id="stortBtn">Storten</button>
@@ -204,7 +204,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <div class="card">
-  <h2>📊 Vermogen door de tijd <span class="hint">elke 6 uur automatisch bijgewerkt, ook als deze pagina dicht is</span></h2>
+  <h2>ð Vermogen door de tijd <span class="hint">elke 6 uur automatisch bijgewerkt, ook als deze pagina dicht is</span></h2>
   <div class="chartwrap">
     <canvas id="chart" height="320"></canvas>
     <div class="tip" id="chartTip"></div>
@@ -213,22 +213,22 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <details class="port" open id="portdet">
-  <summary>🗂️ Huidige beleggingen <span class="chip" id="portCount"></span><span class="arw">▾</span></summary>
+  <summary>ðï¸ Huidige beleggingen <span class="chip" id="portCount"></span><span class="arw">â¾</span></summary>
   <div class="portbody" id="portbody"></div>
 </details>
 
 <details class="port" id="transdet">
-  <summary>📜 Transacties <span class="chip" id="transCount"></span><span class="arw">▾</span></summary>
+  <summary>ð Transacties <span class="chip" id="transCount"></span><span class="arw">â¾</span></summary>
   <div class="portbody" id="transbody"></div>
 </details>
 
 <div class="card" id="kopencard">
-  <h2>🛒 Effect kopen <span class="hint" id="kKanaal"></span></h2>
+  <h2>ð Effect kopen <span class="hint" id="kKanaal"></span></h2>
   <div class="kopengrid">
     <div class="fld full">
       <label for="kZoek">Zoek effect (aandeel, ETF of fonds)</label>
       <div class="zoekwrap">
-        <input type="text" id="kZoek" placeholder="bijv. VWRL, Apple, ASML.AS…" autocomplete="off">
+        <input type="text" id="kZoek" placeholder="bijv. VWRL, Apple, ASML.ASâ¦" autocomplete="off">
         <div class="zoekres" id="kZoekres"></div>
       </div>
     </div>
@@ -236,14 +236,14 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
       <label for="kMode">Kopen per</label>
       <select id="kMode">
         <option value="aantal">Aantal</option>
-        <option value="bedrag">Bedrag (€)</option>
+        <option value="bedrag">Bedrag (â¬)</option>
       </select>
     </div>
     <div class="fld">
       <label for="kAantal" id="kAantalLbl">Aantal</label>
       <input type="number" id="kAantal" min="0" step="1" placeholder="0">
     </div>
-    <div class="fld"><label>&nbsp;</label><div class="koers" id="kPrijs">—</div></div>
+    <div class="fld"><label>&nbsp;</label><div class="koers" id="kPrijs">â</div></div>
     <button class="btn primary" id="kDoe">Kopen</button>
     <button class="btn ghost" id="kReset">Reset</button>
   </div>
@@ -251,7 +251,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <div class="card" id="verkoopcard">
-  <h2>💰 Effect verkopen <span class="hint" id="vKanaal"></span></h2>
+  <h2>ð° Effect verkopen <span class="hint" id="vKanaal"></span></h2>
   <div class="kopengrid">
     <div class="fld full">
       <label for="vEffect">Kies uit je bezit</label>
@@ -261,7 +261,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
       <label for="vAantal">Aantal</label>
       <input type="number" id="vAantal" min="0" step="1" placeholder="0">
     </div>
-    <div class="fld"><label>&nbsp;</label><div class="koers" id="vPrijs">—</div></div>
+    <div class="fld"><label>&nbsp;</label><div class="koers" id="vPrijs">â</div></div>
     <button class="btn danger" id="vDoe">Verkopen</button>
     <button class="btn ghost" id="vReset">Reset</button>
   </div>
@@ -269,7 +269,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <div class="card" id="kieskanaal" style="display:none">
-  <h2>ℹ️ Kies hierboven een kanaal</h2>
+  <h2>â¹ï¸ Kies hierboven een kanaal</h2>
   <p class="note" style="margin:0">Storten, kopen en verkopen gebeuren per kanaal (DEGIRO of IBKR). In het tabblad Totaal zie je de optelsom.</p>
 </div>
 
@@ -277,18 +277,18 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 
 <div id="intelWrap" style="display:none">
   <div class="card">
-    <h2 id="intelTitle">🧠 Intel · volledige beurs <span class="hint">alle hoofdfondsen van AEX, AMX, BEL 20, CAC 40, FTSE 100, FTSE 250 en S&amp;P 500 · 20 jaar dagkoersen · onafhankelijk van je scenario</span></h2>
+    <h2 id="intelTitle">ð§  Intel Â· volledige beurs <span class="hint">alle hoofdfondsen van AEX, AMX, BEL 20, CAC 40, FTSE 100, FTSE 250 en S&amp;P 500 Â· 20 jaar dagkoersen Â· onafhankelijk van je scenario</span></h2>
     <div class="itoolbar">
-      <button class="btn ghost" id="intelFilterBtn">🔎 Filter</button>
+      <button class="btn ghost" id="intelFilterBtn">ð Filter</button>
       <label class="iselall"><input type="checkbox" id="intelAll" checked> Alles selecteren</label>
-      <div class="fld" style="min-width:150px"><label for="ifDate">⏱ Tijdreis naar</label><input type="date" id="ifDate"></div>
-      <span class="chip" id="intelCount">—</span>
+      <div class="fld" style="min-width:150px"><label for="ifDate">â± Tijdreis naar</label><input type="date" id="ifDate"></div>
+      <span class="chip" id="intelCount">â</span>
       <span class="hint" id="intelAge"></span>
       <span class="hint" id="intelStat" style="flex:1;text-align:right"></span>
-      <button class="btn ghost" id="intelRefresh">↻ Verversen</button>
+      <button class="btn ghost" id="intelRefresh">â» Verversen</button>
     </div>
     <div class="ifilter" id="intelFilterBox" style="display:none">
-      <div class="fld" style="min-width:150px"><label for="ifQ">Zoek (naam of symbool)</label><input type="text" id="ifQ" placeholder="bijv. ASML, Apple…" autocomplete="off"></div>
+      <div class="fld" style="min-width:150px"><label for="ifQ">Zoek (naam of symbool)</label><input type="text" id="ifQ" placeholder="bijv. ASML, Appleâ¦" autocomplete="off"></div>
       <div class="fld" style="min-width:110px"><label for="ifType">Soort</label><select id="ifType"><option value="alle">Alle</option><option value="a">Aandelen</option><option value="e">Fondsen (ETF's)</option><option value="i">Beursindexen</option></select></div>
       <div class="fld" style="min-width:150px"><label for="ifIdx">Index</label><select id="ifIdx"><option value="alle">Alle</option></select></div>
       <div class="fld" style="min-width:140px"><label for="ifLand">Land</label><select id="ifLand"><option value="alle">Alle</option></select></div>
@@ -299,19 +299,19 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
     </div>
     <div class="itblwrap">
       <table class="itbl">
-        <thead><tr><th class="c">✓</th><th>Effect</th><th>Soort</th><th>Beurs</th><th class="r">Slot</th><th class="r">1 week</th><th class="r">6 mnd</th><th class="r">1 jaar</th><th class="r">5 jaar</th><th class="r">20 jaar</th><th class="r" id="thDD" style="display:none"></th><th class="r" id="thDDg" style="display:none"></th><th></th></tr></thead>
-        <tbody id="intelBody"><tr><td colspan="13" class="inote">⏳ Openen…</td></tr></tbody>
+        <thead><tr><th class="c">â</th><th>Effect</th><th>Soort</th><th>Beurs</th><th class="r">Slot</th><th class="r">1 week</th><th class="r">6 mnd</th><th class="r">1 jaar</th><th class="r">5 jaar</th><th class="r">20 jaar</th><th class="r" id="thDD" style="display:none"></th><th class="r" id="thDDg" style="display:none"></th><th></th></tr></thead>
+        <tbody id="intelBody"><tr><td colspan="13" class="inote">â³ Openenâ¦</td></tr></tbody>
       </table>
     </div>
     <p class="inote" id="intelNote"></p>
   </div>
   <div class="card">
-    <h2>📈 Groei 6 maanden vs. 1 week <span class="hint">alleen geselecteerde effecten · groene stippen = beursindexen · hover over een punt voor info · klik op een effect-punt om naar de tabel te scrollen</span></h2>
+    <h2>ð Groei 6 maanden vs. 1 week <span class="hint">alleen geselecteerde effecten Â· groene stippen = beursindexen Â· hover over een punt voor info Â· klik op een effect-punt om naar de tabel te scrollen</span></h2>
     <div class="chartwrap"><canvas id="intelChart" height="380"></canvas><div class="tip" id="intelTip"></div></div>
     <div class="ilegend" id="intelLegend"></div>
   </div>
   <div class="card" id="chatCard">
-    <h2>🤖 Vraag aan Intel <span class="hint">stel een vraag over de markt in gewone taal · antwoord als tekst of als grafiek</span></h2>
+    <h2>ð¤ Vraag aan Intel <span class="hint">stel een vraag over de markt in gewone taal Â· antwoord als tekst of als grafiek</span></h2>
     <div class="row">
       <div class="fld" style="flex:1;min-width:240px"><label for="chatQ">Jouw vraag</label><input type="text" id="chatQ" placeholder="bijv. Toon de S&amp;P 500 en de AEX sinds 2010, of: welke aandelen groeiden het hardst in 5 jaar?" autocomplete="off"></div>
       <button class="btn primary" id="chatSend">Vraag stellen</button>
@@ -323,16 +323,16 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <footer>
-  <span class="chip">versie 6.3 · ma 21 dec 2026</span><br>
+  <span class="chip">versie 6.4 Â· ma 21 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
     <table>
-      <tr><td><b>DEGIRO</b></td><td>Commissie per beurs: Euronext Amsterdam/Brussel €2 + €1 handling · VS/Canada €1 + €1 · Xetra, Londen, Parijs, Milaan, Madrid, Zwitserland €3,90 + €1 · Frankfurt, Tokio, Hongkong, Singapore, Australië €5 + €1 · ETF op Tradegate (Kernselectie-aanname) €0 + €1. Valuta-omrekening (AutoFX) 0,25%. Aansluitkosten €2,50 per kalenderjaar per beurs buiten Euronext Amsterdam/Brussel en Tradegate, bij de eerste transactie in rekening gebracht. Geen rente op geld in de wacht. Geen fracties.</td></tr>
-      <tr><td><b>IBKR</b></td><td>Tiered-commissie: 0,05% per order, min. €1,25, max. €29, plus geschatte beurskosten per beurs (bijv. €0,15 Xetra, €1,30 Euronext). Valuta-omrekening (automatisch) 0,03%. Rente 2,0% per jaar over het deel van de wacht boven €10.000. Fracties toegestaan.</td></tr>
-      <tr><td><b>Beide</b></td><td>Storten is gratis en direct beschikbaar. Dividenden worden op de ex-dividenddatum bijgeschreven: eerst 15% dividendbelasting (vereenvoudigde bronbelasting, aparte teller), daarna valutakosten; de rest komt netto in de wacht. Dividendbelasting wordt in werkelijkheid per fonds bepaald (NL/VS 15%, Ierse ETF's 0%); hier is gekozen voor één vast tarief. Koersen van fondsen zonder beursnotering kunnen ontbreken.</td></tr>
+      <tr><td><b>DEGIRO</b></td><td>Commissie per beurs: Euronext Amsterdam/Brussel â¬2 + â¬1 handling Â· VS/Canada â¬1 + â¬1 Â· Xetra, Londen, Parijs, Milaan, Madrid, Zwitserland â¬3,90 + â¬1 Â· Frankfurt, Tokio, Hongkong, Singapore, AustraliÃ« â¬5 + â¬1 Â· ETF op Tradegate (Kernselectie-aanname) â¬0 + â¬1. Valuta-omrekening (AutoFX) 0,25%. Aansluitkosten â¬2,50 per kalenderjaar per beurs buiten Euronext Amsterdam/Brussel en Tradegate, bij de eerste transactie in rekening gebracht. Geen rente op geld in de wacht. Geen fracties.</td></tr>
+      <tr><td><b>IBKR</b></td><td>Tiered-commissie: 0,05% per order, min. â¬1,25, max. â¬29, plus geschatte beurskosten per beurs (bijv. â¬0,15 Xetra, â¬1,30 Euronext). Valuta-omrekening (automatisch) 0,03%. Rente 2,0% per jaar over het deel van de wacht boven â¬10.000. Fracties toegestaan.</td></tr>
+      <tr><td><b>Beide</b></td><td>Storten is gratis en direct beschikbaar. Dividenden worden op de ex-dividenddatum bijgeschreven: eerst 15% dividendbelasting (vereenvoudigde bronbelasting, aparte teller), daarna valutakosten; de rest komt netto in de wacht. Dividendbelasting wordt in werkelijkheid per fonds bepaald (NL/VS 15%, Ierse ETF's 0%); hier is gekozen voor Ã©Ã©n vast tarief. Koersen van fondsen zonder beursnotering kunnen ontbreken.</td></tr>
       <tr><td><b>Scenario's</b></td><td>Elk scenario is een volledig gescheiden administratie (stortingen, posities, transacties, grafiek). Wanneer je een nieuw scenario aanmaakt, begin je met een lege portefeuille; je kunt altijd heen en weer wisselen. De 6-uurlijkse server-snapshot werkt alle scenario's bij.</td></tr>
-      <tr><td><b>Intel</b></td><td>De Intel-tab bevat de hoofdfondsen van AEX, AMX, BEL 20, CAC 40, FTSE 100, FTSE 250 en de volledige S&P 500 (samen ca. 970 effecten), plus vijf beursindexen (AEX, DAX, S&P 500, Nasdaq, Dow Jones). De database bewaart per effect de dagelijkse slotkoers tot 20 jaar terug (bron: Yahoo Finance; ook split- en dividendgecorrigeerde koersen, zodat groeipercentages en later Data Science-onderzoek kloppen). De geschiedenis is één keer binnengehaald en wordt daarna elke ochtend automatisch aangevuld. Met "Tijdreis naar" kies je een datum en zie je de koers op die dag plus de groei sindsdien. De spreidingsgrafiek zet de 6-maandsgroei af tegen de weekgroei; beursindexen staan altijd als groene stippen. Via "Vraag aan Intel" stel je vragen in gewone taal; het antwoord verschijnt als tekst of als grafiek. Intel valt buiten de scenario's: het gaat om algemene marktgegevens, niet om jouw portefeuille, en om oefenen met monopoliegeld, niet om beleggingsadvies.</td></tr>
+      <tr><td><b>Intel</b></td><td>De Intel-tab bevat de hoofdfondsen van AEX, AMX, BEL 20, CAC 40, FTSE 100, FTSE 250 en de volledige S&P 500 (samen ca. 970 effecten), plus vijf beursindexen (AEX, DAX, S&P 500, Nasdaq, Dow Jones). De database bewaart per effect de dagelijkse slotkoers tot 20 jaar terug (bron: Yahoo Finance; ook split- en dividendgecorrigeerde koersen, zodat groeipercentages en later Data Science-onderzoek kloppen). De geschiedenis is Ã©Ã©n keer binnengehaald en wordt daarna elke ochtend automatisch aangevuld. Met "Tijdreis naar" kies je een datum en zie je de koers op die dag plus de groei sindsdien. De spreidingsgrafiek zet de 6-maandsgroei af tegen de weekgroei; beursindexen staan altijd als groene stippen. Via "Vraag aan Intel" stel je vragen in gewone taal; het antwoord verschijnt als tekst of als grafiek. Intel valt buiten de scenario's: het gaat om algemene marktgegevens, niet om jouw portefeuille, en om oefenen met monopoliegeld, niet om beleggingsadvies.</td></tr>
     </table>
   </details>
 </footer>
@@ -377,7 +377,7 @@ window.addEventListener('error',function(ev){
   try{
     var d=document.getElementById('jsErr');
     if(!d){d=document.createElement('div');d.id='jsErr';d.className='msg err';d.style.margin='14px';document.body.insertBefore(d,document.body.firstChild)}
-    d.textContent='Er ging iets mis in de app: '+(ev.message||'onbekende fout')+' – ververs de pagina (Ctrl+F5 / Cmd+Shift+R).';
+    d.textContent='Er ging iets mis in de app: '+(ev.message||'onbekende fout')+' â ververs de pagina (Ctrl+F5 / Cmd+Shift+R).';
   }catch(e){}
 });
 
@@ -420,7 +420,7 @@ function exGroup(ex){
   if(e.indexOf('toronto')>=0)return'ca';
   if(e.indexOf('xetra')>=0)return'xetra';
   if(e.indexOf('tradegate')>=0)return'tradegate';
-  if(e.indexOf('frankfurt')>=0||e.indexOf('börse')>=0||e.indexOf('boerse')>=0)return'frankfurt';
+  if(e.indexOf('frankfurt')>=0||e.indexOf('bÃ¶rse')>=0||e.indexOf('boerse')>=0)return'frankfurt';
   if(e.indexOf('london')>=0)return'lse';
   if(/paris|lisbon|milan|madrid|swiss|oslo|vienna|copenhagen|stockholm|helsinki/.test(e))return'other_eu';
   if(/tokyo|hong|singapore|sydney|asx|australia|korea|india|shanghai|taiwan/.test(e))return'asia';
@@ -618,14 +618,14 @@ function activeState(){
 }
 function renderStats(){
   var s=activeState(),html='';
-  html+='<div class="stat ing"><div class="ico">📥</div><div class="lbl">Totaal ingelegd</div><div class="val">'+fmtE(s.ingelegd)+'</div><div class="sub">'+(view==='totaal'?'beide kanalen':'kanaal '+CH[view].label)+'</div></div>';
-  html+='<div class="stat huis"><div class="ico">🏦</div><div class="lbl">Huis gewonnen</div><div class="val">'+fmtE(s.huis)+'</div><div class="sub">commissie, valuta, overige kosten</div></div>';
-  html+='<div class="stat bel"><div class="ico">🧾</div><div class="lbl">Dividendbelasting</div><div class="val">'+fmtE(s.belasting)+'</div><div class="sub">15% bronbelasting op dividenden</div></div>';
-  html+='<div class="stat wacht"><div class="ico">⏳</div><div class="lbl">Geld in de wacht</div><div class="val">'+fmtE(s.wacht)+'</div><div class="sub">'+(s.onderweg>0?'nog '+fmtE(s.onderweg)+' onderweg':'direct beschikbaar')+'</div></div>';
-  html+='<div class="stat waarde"><div class="ico">📈</div><div class="lbl">Waarde beleggingen</div><div class="val">'+fmtE(s.waarde)+'</div><div class="sub">'+s.holdings.length+' positie(s)</div></div>';
+  html+='<div class="stat ing"><div class="ico">ð¥</div><div class="lbl">Totaal ingelegd</div><div class="val">'+fmtE(s.ingelegd)+'</div><div class="sub">'+(view==='totaal'?'beide kanalen':'kanaal '+CH[view].label)+'</div></div>';
+  html+='<div class="stat huis"><div class="ico">ð¦</div><div class="lbl">Huis gewonnen</div><div class="val">'+fmtE(s.huis)+'</div><div class="sub">commissie, valuta, overige kosten</div></div>';
+  html+='<div class="stat bel"><div class="ico">ð§¾</div><div class="lbl">Dividendbelasting</div><div class="val">'+fmtE(s.belasting)+'</div><div class="sub">15% bronbelasting op dividenden</div></div>';
+  html+='<div class="stat wacht"><div class="ico">â³</div><div class="lbl">Geld in de wacht</div><div class="val">'+fmtE(s.wacht)+'</div><div class="sub">'+(s.onderweg>0?'nog '+fmtE(s.onderweg)+' onderweg':'direct beschikbaar')+'</div></div>';
+  html+='<div class="stat waarde"><div class="ico">ð</div><div class="lbl">Waarde beleggingen</div><div class="val">'+fmtE(s.waarde)+'</div><div class="sub">'+s.holdings.length+' positie(s)</div></div>';
   var saldo=s.wacht+s.onderweg+s.waarde, res=saldo-s.ingelegd;
   var pct=s.ingelegd>0?res/s.ingelegd*100:0;
-  html+='<div class="stat '+(res>=0?'pos':'neg')+'"><div class="ico">'+(res>=0?'💹':'📉')+'</div><div class="lbl">Resultaat</div><div class="val">'+(res>=0?'+':'')+fmtE(res)+'</div><div class="sub">'+fmtPct(pct)+' t.o.v. inleg (incl. kosten huis)</div></div>';
+  html+='<div class="stat '+(res>=0?'pos':'neg')+'"><div class="ico">'+(res>=0?'ð¹':'ð')+'</div><div class="lbl">Resultaat</div><div class="val">'+(res>=0?'+':'')+fmtE(res)+'</div><div class="sub">'+fmtPct(pct)+' t.o.v. inleg (incl. kosten huis)</div></div>';
   $('stats').innerHTML=html;
 }
 function renderPrices(){
@@ -634,26 +634,26 @@ function renderPrices(){
     if(q&&typeof q.price==='number'){
       var rate=q.currency==='EUR'?1:(rates[q.currency]==null?null:num(rates[q.currency]));
       var eur=rate!=null?q.price*rate:null;
-      $('kPrijs').innerHTML='<b>'+esc(q.name||buySel.name)+'</b><br>'+esc(buySel.symbol)+' · '+esc(q.exchange||buySel.exchange)+'<br><b>'+fmtC(q.price,q.currency)+'</b>'+(eur!=null?' ≈ '+fmtE(eur):'')+'<br><span class="note">koers van '+fmtT(Date.now())+'</span>';
+      $('kPrijs').innerHTML='<b>'+esc(q.name||buySel.name)+'</b><br>'+esc(buySel.symbol)+' Â· '+esc(q.exchange||buySel.exchange)+'<br><b>'+fmtC(q.price,q.currency)+'</b>'+(eur!=null?' â '+fmtE(eur):'')+'<br><span class="note">koers van '+fmtT(Date.now())+'</span>';
     }else{
       $('kPrijs').innerHTML='<span class="note">geen koers beschikbaar</span>';
     }
-  }else{$('kPrijs').textContent='—'}
+  }else{$('kPrijs').textContent='â'}
   if(view!=='totaal'){
     var vsym=$('vEffect')?$('vEffect').value:'';
     var vq=vsym?quotes[vsym]:null;
     if(vq&&typeof vq.price==='number'){
       var vst=activeState().holdings.filter(function(x){return x.symbol===vsym})[0];
       var vcur=vq.currency||(vst?vst.currency:'EUR'), vrate=vcur==='EUR'?1:(rates[vcur]==null?null:num(rates[vcur]));
-      $('vPrijs').innerHTML='<b>'+esc(vsym)+'</b><br><b>'+fmtC(vq.price,vcur)+'</b>'+(vrate!=null?' ≈ '+fmtE(vq.price*vrate):'');
+      $('vPrijs').innerHTML='<b>'+esc(vsym)+'</b><br><b>'+fmtC(vq.price,vcur)+'</b>'+(vrate!=null?' â '+fmtE(vq.price*vrate):'');
     }else if(vsym){$('vPrijs').innerHTML='<span class="note">geen koers beschikbaar</span>'}
-    else{$('vPrijs').textContent='—'}
+    else{$('vPrijs').textContent='â'}
   }
   renderBuyPreview();renderSellPreview();
 }
 function tradeRows(p){
   var h='';
-  h+='<tr><td>Orderbedrag ('+fmtN(p.qty)+' × koers)</td><td>'+fmtE(p.valueEur)+'</td></tr>';
+  h+='<tr><td>Orderbedrag ('+fmtN(p.qty)+' Ã koers)</td><td>'+fmtE(p.valueEur)+'</td></tr>';
   if(p.commission)h+='<tr><td>Commissie</td><td>'+fmtE(p.commission)+'</td></tr>';
   if(p.handling)h+='<tr><td>Handlingkosten</td><td>'+fmtE(p.handling)+'</td></tr>';
   if(p.exchFee)h+='<tr><td>Beurskosten</td><td>'+fmtE(p.exchFee)+'</td></tr>';
@@ -683,11 +683,11 @@ function renderBuyPreview(){
   var invoer=num($('kAantal').value);
   var qty=invoer;
   if(bedragMode){
-    if(!(invoer>0)){setMsg('kPreview','info','Vul in voor welk bedrag (€) je wilt kopen; de app rekent uit hoeveel stuks daarvan gaan.');return}
+    if(!(invoer>0)){setMsg('kPreview','info','Vul in voor welk bedrag (â¬) je wilt kopen; de app rekent uit hoeveel stuks daarvan gaan.');return}
     qty=qtyForBedrag(invoer,buySel.symbol,q.exchange||buySel.exchange,q.currency||buySel.currency,q.price,buySel.type==='ETF');
     if(!(qty>0)){
       var pmin=calcTrade(view,'buy',buySel.symbol,q.exchange||buySel.exchange,q.currency||buySel.currency,q.price,(CH[view].fractional?0.0001:1),buySel.type==='ETF');
-      setMsg('kPreview','err','Met '+fmtE(invoer)+' kun je niets kopen: de minimale order ('+(CH[view].fractional?'kleinste fractie':'één aandeel')+') kost incl. kosten '+fmtE(pmin.total)+'.');
+      setMsg('kPreview','err','Met '+fmtE(invoer)+' kun je niets kopen: de minimale order ('+(CH[view].fractional?'kleinste fractie':'Ã©Ã©n aandeel')+') kost incl. kosten '+fmtE(pmin.total)+'.');
       return;
     }
   }else{
@@ -699,7 +699,7 @@ function renderBuyPreview(){
   p.qty=qty;p.side='buy';p.connectExch=q.exchange;
   var h='';
   if(bedragMode){
-    h+='<div class="msg info">Voor '+fmtE(invoer)+' koop je '+fmtN(qty)+' × '+esc(buySel.symbol)+(CH[view].fractional?' (IBKR werkt met fracties)':' (DEGIRO koopt hele aandelen: afgerond naar beneden)')+'. Rest: '+fmtE(Math.max(0,r2(invoer-p.total)))+' blijft in de wacht.</div>';
+    h+='<div class="msg info">Voor '+fmtE(invoer)+' koop je '+fmtN(qty)+' Ã '+esc(buySel.symbol)+(CH[view].fractional?' (IBKR werkt met fracties)':' (DEGIRO koopt hele aandelen: afgerond naar beneden)')+'. Rest: '+fmtE(Math.max(0,r2(invoer-p.total)))+' blijft in de wacht.</div>';
   }
   h+='<table class="preview">'+tradeRows(p)+'</table>';
   var beschik=st.wacht;
@@ -728,7 +728,7 @@ function renderSellPreview(){
   p.qty=qty;p.side='sell';
   var gem=h.qty>0?h.cost/h.qty:0;
   var realized=p.valueEur-qty*gem;
-  el.innerHTML='<table class="preview">'+tradeRows(p)+'</table><div class="msg info">Gemiddelde aankoopwaarde: '+fmtE(gem)+' per stuk · gerealiseerd resultaat (excl. kosten): '+(realized>=0?'+':'')+fmtE(realized)+'</div>';
+  el.innerHTML='<table class="preview">'+tradeRows(p)+'</table><div class="msg info">Gemiddelde aankoopwaarde: '+fmtE(gem)+' per stuk Â· gerealiseerd resultaat (excl. kosten): '+(realized>=0?'+':'')+fmtE(realized)+'</div>';
 }
 function renderPortfolio(){
   var s=activeState(),body=$('portbody');
@@ -739,7 +739,7 @@ function renderPortfolio(){
     tot+=h.value;
     var gem=h.qty>0?h.cost/h.qty:0;
     var res=h.value-h.cost,pct=h.cost>0?res/h.cost*100:0;
-    var kp=h.curPrice!=null?fmtC(h.curPrice,h.currency)+' <span class="nm">≈ '+fmtE(h.priceEur)+'</span>':fmtE(h.priceEur);
+    var kp=h.curPrice!=null?fmtC(h.curPrice,h.currency)+' <span class="nm">â '+fmtE(h.priceEur)+'</span>':fmtE(h.priceEur);
     rows+='<tr>'+
       '<td data-l="Effect"><span class="sym">'+esc(h.symbol)+'</span>'+(view==='totaal'?' <span class="chip">'+CH[h._ch||''].label+'</span>':'')+'<div class="nm">'+esc(h.name||'')+'</div><div class="nm">'+esc(h.exchange||'')+'</div></td>'+
       '<td data-l="Aantal">'+fmtN(h.qty)+'</td>'+
@@ -753,7 +753,7 @@ function renderPortfolio(){
   body.innerHTML='<table class="ptab"><thead><tr><th>Effect</th><th>Aantal</th><th>Gem. aankoop</th><th>Koers</th><th>Waarde</th><th>Resultaat</th></tr></thead><tbody>'+rows+
     '<tr class="totrow"><td data-l="">Totaal</td><td></td><td></td><td></td><td data-l="Waarde">'+fmtE(tot)+'</td><td data-l="Resultaat"><span class="'+(totRes>=0?'pos':'neg')+'">'+(totRes>=0?'+':'')+fmtE(totRes)+'</span></td></tr></tbody></table>';
 }
-var KINDLBL={deposit:'💶 Storting',buy:'🛒 Aankoop',sell:'💰 Verkoop',dividend:'💵 Dividend',interest:'🪙 Rente',connectfee:'🔌 Aansluitkosten'};
+var KINDLBL={deposit:'ð¶ Storting',buy:'ð Aankoop',sell:'ð° Verkoop',dividend:'ðµ Dividend',interest:'ðª Rente',connectfee:'ð Aansluitkosten'};
 function renderTransactions(){
   var body=$('transbody'),cnt=$('transCount');
   var evs=events.slice().reverse();
@@ -764,16 +764,16 @@ function renderTransactions(){
   evs.forEach(function(e){
     var bedrag=num(e.amount_eur),kosten=num(e.fee_eur),bel=num(e.tax_eur);
     var bedragCls=bedrag>0?'pos':(bedrag<0?'neg':'');
-    var koers=(e.price!=null&&num(e.price)>0)?fmtC(num(e.price),e.currency||'EUR'):'—';
+    var koers=(e.price!=null&&num(e.price)>0)?fmtC(num(e.price),e.currency||'EUR'):'â';
     rows+='<tr>'+
       '<td data-l="Datum"><span class="nm">'+fmtT(Date.parse(e.ts))+'</span></td>'+
       '<td data-l="Type">'+(KINDLBL[e.kind]||esc(e.kind))+'</td>'+
       '<td data-l="Effect">'+(e.symbol?'<span class="sym">'+esc(e.symbol)+'</span><div class="nm">'+esc((e.name||'').slice(0,40))+'</div>':'<span class="nm">'+esc(e.name||'')+'</span>')+'</td>'+
-      '<td data-l="Aantal">'+(e.qty!=null?fmtN(num(e.qty)):'—')+'</td>'+
+      '<td data-l="Aantal">'+(e.qty!=null?fmtN(num(e.qty)):'â')+'</td>'+
       '<td data-l="Koers">'+koers+'</td>'+
       '<td data-l="Bedrag"><span class="'+bedragCls+'">'+(bedrag>0?'+':'')+fmtE(bedrag)+'</span></td>'+
-      '<td data-l="Kosten">'+(kosten>0?fmtE(kosten):'—')+'</td>'+
-      '<td data-l="Belasting">'+(bel>0?fmtE(bel):'—')+'</td>'+
+      '<td data-l="Kosten">'+(kosten>0?fmtE(kosten):'â')+'</td>'+
+      '<td data-l="Belasting">'+(bel>0?fmtE(bel):'â')+'</td>'+
     '</tr>';
   });
   body.innerHTML='<div style="max-height:420px;overflow:auto"><table class="ptab"><thead><tr><th>Datum</th><th>Type</th><th>Effect</th><th>Aantal</th><th>Koers</th><th>Bedrag</th><th>Kosten</th><th>Belasting</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
@@ -781,9 +781,9 @@ function renderTransactions(){
 function renderSellOptions(){
   var sel=$('vEffect'),st=view==='totaal'?null:activeState();
   var cur=sel.value;
-  if(!st||!st.holdings.length){sel.innerHTML='<option value="">— geen bezit op dit kanaal —</option>';sel.disabled=true;$('vDoe').disabled=true;return}
+  if(!st||!st.holdings.length){sel.innerHTML='<option value="">â geen bezit op dit kanaal â</option>';sel.disabled=true;$('vDoe').disabled=true;return}
   sel.disabled=false;
-  sel.innerHTML='<option value="">— kies een effect —</option>'+st.holdings.map(function(h){return'<option value="'+esc(h.symbol)+'">'+esc(h.symbol)+' · '+esc((h.name||'').slice(0,34))+' ('+fmtN(h.qty)+')'+'</option>'}).join('');
+  sel.innerHTML='<option value="">â kies een effect â</option>'+st.holdings.map(function(h){return'<option value="'+esc(h.symbol)+'">'+esc(h.symbol)+' Â· '+esc((h.name||'').slice(0,34))+' ('+fmtN(h.qty)+')'+'</option>'}).join('');
   if(cur&&st.holdings.some(function(h){return h.symbol===cur}))sel.value=cur;
 }
 function renderScenarios(){
@@ -799,8 +799,8 @@ function renderChannelUI(){
   $('kopencard').style.display=isT?'none':'';
   $('verkoopcard').style.display=isT?'none':'';
   $('kieskanaal').style.display=isT?'':'none';
-  $('kKanaal').textContent=(isT||!CH[view])?'':'· kanaal '+CH[view].label;
-  $('vKanaal').textContent=(isT||!CH[view])?'':'· kanaal '+CH[view].label;
+  $('kKanaal').textContent=(isT||!CH[view])?'':'Â· kanaal '+CH[view].label;
+  $('vKanaal').textContent=(isT||!CH[view])?'':'Â· kanaal '+CH[view].label;
   if(!isT&&CH[view]){
     $('kAantal').step=($('kMode').value==='bedrag')?'0.01':(CH[view].fractional?'0.0001':'1');
     $('vAantal').step=CH[view].fractional?'0.0001':'1';
@@ -840,7 +840,7 @@ function drawChart(){
   $('legend').innerHTML=SERIE.map(function(s){return'<span class="li"><span class="sw" style="background:'+s[2]+(s[0]==='onder'?';opacity:.6':'')+'"></span>'+s[1]+'</span>'}).join('');
   if(chartSeries.length<2){
     ctx.fillStyle='#8b96a5';ctx.font='14px sans-serif';ctx.textAlign='center';
-    ctx.fillText(chartSeries.length===0?'Nog geen historie: stort en beleg om de grafiek te vullen.':'Meer meetpunten volgen vanzelf…',W/2,H/2);
+    ctx.fillText(chartSeries.length===0?'Nog geen historie: stort en beleg om de grafiek te vullen.':'Meer meetpunten volgen vanzelfâ¦',W/2,H/2);
     return;
   }
   var padL=52,padR=12,padT=14,padB=26;
@@ -902,7 +902,7 @@ window.addEventListener('resize',function(){drawChart()});
 async function switchScenario(id){
   scenarioId=id;
   try{localStorage.setItem(SCEN_LOCAL,id)}catch(e){}
-  buySel=null;$('kZoek').value='';$('kAantal').value='';$('kPrijs').textContent='—';
+  buySel=null;$('kZoek').value='';$('kAantal').value='';$('kPrijs').textContent='â';
   $('vAantal').value='';$('vEffect').value='';
   await loadEvents();
   await loadHistory();
@@ -944,10 +944,10 @@ $('scenDel').addEventListener('click',async function(){
   var btn=this;
   if(btn.dataset.armed!=='1'){
     btn.dataset.armed='1';btn.textContent='Zeker weten?';
-    setTimeout(function(){if(btn.dataset.armed==='1'){btn.dataset.armed='';btn.textContent='🗑 Wissen'}},4000);
+    setTimeout(function(){if(btn.dataset.armed==='1'){btn.dataset.armed='';btn.textContent='ð Wissen'}},4000);
     return;
   }
-  btn.dataset.armed='';btn.textContent='🗑 Wissen';
+  btn.dataset.armed='';btn.textContent='ð Wissen';
   btn.disabled=true;
   try{
     var weg=null;scenarios.forEach(function(x){if(x.id===scenarioId)weg=x});
@@ -972,12 +972,12 @@ $('kZoek').addEventListener('input',function(){
 var zoekRes=null;
 function zoekItemHTML(x,q,loading){
   var pr;
-  if(loading)pr='<span class="mt">koers ophalen…</span>';
+  if(loading)pr='<span class="mt">koers ophalenâ¦</span>';
   else if(q&&typeof q.price==='number'){
     var rate=q.currency==='EUR'?1:(rates[q.currency]==null?null:num(rates[q.currency]));
-    pr='<b>'+esc(fmtC(q.price,q.currency))+'</b>'+(rate!=null?' <span class="mt">≈ '+esc(fmtE(q.price*rate))+'</span>':'');
+    pr='<b>'+esc(fmtC(q.price,q.currency))+'</b>'+(rate!=null?' <span class="mt">â '+esc(fmtE(q.price*rate))+'</span>':'');
   }else pr='<span class="mt">geen koers</span>';
-  return '<div class="it" data-i="'+zoekRes.indexOf(x)+'"><div class="nm">'+esc(x.name)+' <a class="ylk" href="https://finance.yahoo.com/quote/'+encodeURIComponent(x.symbol)+'" target="_blank" rel="noopener" title="Yahoo Finance-pagina (opent nieuw tabblad)">↗</a></div><div class="mt">'+esc(x.symbol)+' · '+esc(x.exchange||'')+' · '+(x.type==='ETF'?'ETF':(x.type==='MUTUALFUND'?'fonds':'aandeel'))+'</div><div class="pr">'+pr+'</div></div>';
+  return '<div class="it" data-i="'+zoekRes.indexOf(x)+'"><div class="nm">'+esc(x.name)+' <a class="ylk" href="https://finance.yahoo.com/quote/'+encodeURIComponent(x.symbol)+'" target="_blank" rel="noopener" title="Yahoo Finance-pagina (opent nieuw tabblad)">â</a></div><div class="mt">'+esc(x.symbol)+' Â· '+esc(x.exchange||'')+' Â· '+(x.type==='ETF'?'ETF':(x.type==='MUTUALFUND'?'fonds':'aandeel'))+'</div><div class="pr">'+pr+'</div></div>';
 }
 function renderZoekres(qr){
   var box=$('kZoekres');
@@ -1018,8 +1018,8 @@ document.addEventListener('click',function(e){
 async function pickBuyEffect(symbol,name,exchange,type){
   buySel={symbol:symbol,name:name,exchange:exchange||'',type:type||''};
   $('kZoekres').style.display='none';
-  $('kZoek').value=symbol+' · '+(name||'');
-  $('kPrijs').innerHTML='<span class="note">koers ophalen…</span>';
+  $('kZoek').value=symbol+' Â· '+(name||'');
+  $('kPrijs').innerHTML='<span class="note">koers ophalenâ¦</span>';
   try{
     var res=await relay('quotes',{symbols:[symbol],currencies:[]});
     var q=res.quotes&&res.quotes[symbol];
@@ -1035,7 +1035,7 @@ async function pickBuyEffect(symbol,name,exchange,type){
 $('kAantal').addEventListener('input',renderBuyPreview);
 $('kMode').addEventListener('change',function(){
   var b=this.value==='bedrag';
-  $('kAantalLbl').textContent=b?'Bedrag (€)':'Aantal';
+  $('kAantalLbl').textContent=b?'Bedrag (â¬)':'Aantal';
   $('kAantal').step=b?'0.01':(CH[view]&&CH[view].fractional?'0.0001':'1');
   $('kAantal').min=b?'0.01':'0';
   $('kAantal').placeholder=b?'bijv. 200':'0';
@@ -1044,7 +1044,7 @@ $('kMode').addEventListener('change',function(){
 });
 $('kReset').addEventListener('click',function(){
   buySel=null;$('kZoek').value='';$('kAantal').value='';$('kZoekres').style.display='none';
-  $('kPrijs').textContent='—';setMsg('kPreview','info','Zoek hierboven een effect; de huidige koers verschijnt automatisch.');
+  $('kPrijs').textContent='â';setMsg('kPreview','info','Zoek hierboven een effect; de huidige koers verschijnt automatisch.');
 });
 $('kDoe').addEventListener('click',async function(){
   if(view==='totaal'||!CH[view]||!buySel)return;
@@ -1067,7 +1067,7 @@ $('kDoe').addEventListener('click',async function(){
   if(p.total>st.wacht+1e-9){setMsg('kPreview','err','Niet genoeg geld in de wacht.');return}
   var feeForEvent=p.fees-p.connect;
   var ev={channel:view,kind:'buy',symbol:buySel.symbol,name:q.name||buySel.name,qty:r6(qty),price:q.price,currency:q.currency||'EUR',fx_rate:p.rate,amount_eur:r2(-(p.valueEur+feeForEvent)),fee_eur:r2(feeForEvent),tax_eur:0,fee_breakdown:{commission:p.commission,handling:p.handling,exchFee:p.exchFee,fx:p.fx},meta:{exchange:q.exchange||buySel.exchange,type:buySel.type,valueEur:r2(p.valueEur)},scenario:scenarioId};
-  var btn=this;btn.disabled=true;btn.textContent='Bezig…';
+  var btn=this;btn.disabled=true;btn.textContent='Bezigâ¦';
   try{
     await sbInsert('belegsim_events',[ev]);
     if(p.connect>0){
@@ -1076,7 +1076,7 @@ $('kDoe').addEventListener('click',async function(){
     await loadEvents();
     await maybeSnapshot(true);
     renderAll();
-    toast('Gekocht: '+fmtN(qty)+' × '+buySel.symbol+' voor '+fmtE(p.total),true);
+    toast('Gekocht: '+fmtN(qty)+' Ã '+buySel.symbol+' voor '+fmtE(p.total),true);
     $('kReset').click();
   }catch(e){setMsg('kPreview','err','Opslaan mislukt: '+esc(e.message))}
   btn.disabled=false;btn.textContent='Kopen';
@@ -1103,13 +1103,13 @@ $('vDoe').addEventListener('click',async function(){
   var p=calcTrade(view,'sell',sym,q.exchange||h.exchange,q.currency||h.currency,q.price,qty,true);
   if(p.error){setMsg('vPreview','err',esc(p.error));return}
   var ev={channel:view,kind:'sell',symbol:sym,name:h.name,qty:r6(qty),price:q.price,currency:q.currency||h.currency,fx_rate:p.rate,amount_eur:r2(p.total),fee_eur:r2(p.fees),tax_eur:0,fee_breakdown:{commission:p.commission,handling:p.handling,exchFee:p.exchFee,fx:p.fx},meta:{exchange:q.exchange||h.exchange,valueEur:r2(p.valueEur)},scenario:scenarioId};
-  var btn=this;btn.disabled=true;btn.textContent='Bezig…';
+  var btn=this;btn.disabled=true;btn.textContent='Bezigâ¦';
   try{
     await sbInsert('belegsim_events',[ev]);
     await loadEvents();
     await maybeSnapshot(true);
     renderAll();
-    toast('Verkocht: '+fmtN(qty)+' × '+sym+'; '+fmtE(p.total)+' naar de wacht',true);
+    toast('Verkocht: '+fmtN(qty)+' Ã '+sym+'; '+fmtE(p.total)+' naar de wacht',true);
     $('vReset').click();
   }catch(e){setMsg('vPreview','err','Opslaan mislukt: '+esc(e.message))}
   btn.disabled=false;btn.textContent='Verkopen';
@@ -1119,11 +1119,11 @@ $('vDoe').addEventListener('click',async function(){
 $('stortBtn').addEventListener('click',async function(){
   if(view==='totaal'||!CH[view]){setMsg('stortMsg','err','Kies eerst een kanaal (DEGIRO of IBKR): op het tabblad Totaal kun je niet storten.');return}
   var bedrag=num($('stortBedrag').value);
-  if(!(bedrag>0)){setMsg('stortMsg','err','Vul een bedrag in (meer dan €0).');return}
-  if(bedrag>10000000){setMsg('stortMsg','err','Dat is wel erg gul: max. €10.000.000 per storting.');return}
+  if(!(bedrag>0)){setMsg('stortMsg','err','Vul een bedrag in (meer dan â¬0).');return}
+  if(bedrag>10000000){setMsg('stortMsg','err','Dat is wel erg gul: max. â¬10.000.000 per storting.');return}
   var now=new Date();
   var ev={channel:view,kind:'deposit',symbol:null,name:'Storting',qty:null,price:null,currency:'EUR',fx_rate:1,amount_eur:r2(bedrag),fee_eur:0,tax_eur:0,fee_breakdown:null,meta:{settleAt:now.toISOString(),bruto:r2(bedrag)},scenario:scenarioId};
-  var btn=this;btn.disabled=true;btn.textContent='Bezig…';
+  var btn=this;btn.disabled=true;btn.textContent='Bezigâ¦';
   try{
     await sbInsert('belegsim_events',[ev]);
     await loadEvents();
@@ -1305,7 +1305,7 @@ ibkr:[
 {s:'JEPI',t:'e',r:'us'},
 {s:'ARKK',t:'e',r:'us'}
 ]};
-var EXLBL={euronext_nl:'Euronext NL',us:'VS',ca:'Canada',xetra:'Xetra',tradegate:'Tradegate',frankfurt:'Frankfurt',lse:'Londen',other_eu:'Europa',asia:'Azië',other:'Anders'};
+var EXLBL={euronext_nl:'Euronext NL',us:'VS',ca:'Canada',xetra:'Xetra',tradegate:'Tradegate',frankfurt:'Frankfurt',lse:'Londen',other_eu:'Europa',asia:'AziÃ«',other:'Anders'};
 function intelSel(){if(!INTEL.sel)return {};return INTEL.sel}
 function intelSaveSel(){if(!INTEL.sel)return;try{localStorage.setItem('belegsim.intel.sel6',JSON.stringify(INTEL.sel))}catch(e){}}
 function intelInitSel(){
@@ -1314,17 +1314,17 @@ function intelInitSel(){
 }
 function intelCacheLoad(){
   try{
-    var c=JSON.parse(localStorage.getItem('belegsim.intel.cache7')||'null');
+    var c=JSON.parse(localStorage.getItem('belegsim.intel.cache8')||'null');
     if(c&&Array.isArray(c.rows)){
       INTEL.rows=c.rows;INTEL.rowsAt=c.at||0;INTEL.byS={};
       INTEL.rows.forEach(function(r){INTEL.byS[r.s]=r});
     }
   }catch(e){}
 }
-function iPct(v){if(v==null||!isFinite(v))return '—';return (v>=0?'+':'')+v.toFixed(1).replace('.',',')+'%'}
+function iPct(v){if(v==null||!isFinite(v))return 'â';return (v>=0?'+':'')+v.toFixed(1).replace('.',',')+'%'}
 function iPct0(v){return (v>=0?'+':'')+v.toFixed(1).replace('.',',')+'%'}
-function iPrice(r){if(!r||r.last_c==null||!isFinite(r.last_c))return '—';return (r.currency||'')+' '+r.last_c.toFixed(2).replace('.',',')}
-function iEx(r){if(!r||!r.exchange)return '—';return EXLBL[exGroup(r.exchange)]||r.exchange}
+function iPrice(r){if(!r||r.last_c==null||!isFinite(r.last_c))return 'â';return (r.currency||'')+' '+r.last_c.toFixed(2).replace('.',',')}
+function iEx(r){if(!r||!r.exchange)return 'â';return EXLBL[exGroup(r.exchange)]||r.exchange}
 function iCls(v){return (v!=null&&isFinite(v))?(v>=0?'iup':'idn'):''}
 function iTime(ms){var d=new Date(ms);function p(n){return (n<10?'0':'')+n}return p(d.getHours())+':'+p(d.getMinutes())}
 function intelFiltered(){
@@ -1357,7 +1357,7 @@ function intelIdxRows(){
 function intelFillFilterOptions(){
   var idx={},lnd={};
   INTEL.rows.forEach(function(r){(r.indices||[]).forEach(function(i){idx[i]=1});if(r.country)lnd[r.country]=1});
-  var L={NL:'Nederland',BE:'België',FR:'Frankrijk',GB:'Groot-Brittannië',US:'Verenigde Staten',DE:'Duitsland',IE:'Ierland',CH:'Zwitserland',CA:'Canada',JP:'Japan',DK:'Denemarken',SE:'Zweden',FI:'Finland',NO:'Noorwegen',IT:'Italië',ES:'Spanje',AU:'Australië',HK:'Hongkong',SG:'Singapore'};
+  var L={NL:'Nederland',BE:'BelgiÃ«',FR:'Frankrijk',GB:'Groot-BrittanniÃ«',US:'Verenigde Staten',DE:'Duitsland',IE:'Ierland',CH:'Zwitserland',CA:'Canada',JP:'Japan',DK:'Denemarken',SE:'Zweden',FI:'Finland',NO:'Noorwegen',IT:'ItaliÃ«',ES:'Spanje',AU:'AustraliÃ«',HK:'Hongkong',SG:'Singapore'};
   var iSel=$('ifIdx'),lSel=$('ifLand');
   if(iSel){
     var cur=iSel.value||'alle',hh='<option value="alle">Alle</option>';
@@ -1403,13 +1403,13 @@ function renderIntelTable(){
     if(hasDD){
       var cl=INTEL.ddOn[r.s];
       var ddg=(cl&&cl.a>0&&isFinite(cl.a)&&r.last_a!=null&&isFinite(r.last_a)&&r.last_a>0)?((r.last_a/cl.a-1)*100):null;
-      h+='<td class="num">'+((cl&&cl.c!=null&&isFinite(cl.c))?esc((r.currency||'')+' '+cl.c.toFixed(2).replace('.',',')):'—')+'</td>'
+      h+='<td class="num">'+((cl&&cl.c!=null&&isFinite(cl.c))?esc((r.currency||'')+' '+cl.c.toFixed(2).replace('.',',')):'â')+'</td>'
         +'<td class="num '+iCls(ddg)+'">'+iPct(ddg)+'</td>';
     }
-    h+='<td><a class="iylink" href="https://finance.yahoo.com/quote/'+encodeURIComponent(r.s)+'" target="_blank" rel="noopener" title="Yahoo Finance-pagina">🔗</a></td></tr>';
+    h+='<td><a class="iylink" href="https://finance.yahoo.com/quote/'+encodeURIComponent(r.s)+'" target="_blank" rel="noopener" title="Yahoo Finance-pagina">ð</a></td></tr>';
   });
   if(!(INTEL.viewRows||[]).length)h='<tr><td colspan="13" class="inote">Geen effecten gevonden bij deze filters.</td></tr>';
-  if(INTEL.busy)h='<tr><td colspan="13" class="inote">⏳ Dagkoersen laden uit de database…</td></tr>'+h;
+  if(INTEL.busy)h='<tr><td colspan="13" class="inote">â³ Dagkoersen laden uit de databaseâ¦</td></tr>'+h;
   $('intelBody').innerHTML=h;
 }
 function drawIntelChart(){
@@ -1430,7 +1430,7 @@ function drawIntelChart(){
   var lg=$('intelLegend');
   if(!pts.length&&!ix.length){
     ctx.fillStyle='#8b96a5';ctx.font='600 15px -apple-system,Segoe UI,sans-serif';ctx.textAlign='center';
-    ctx.fillText(INTEL.busy?'⏳ Groei-gegevens laden…':'Vink effecten aan in de tabel om ze hier te zien.',W/2,H/2);
+    ctx.fillText(INTEL.busy?'â³ Groei-gegevens ladenâ¦':'Vink effecten aan in de tabel om ze hier te zien.',W/2,H/2);
     if(lg)lg.innerHTML='';
     return;
   }
@@ -1463,8 +1463,8 @@ function drawIntelChart(){
   if(loy<0&&hiy>0){ctx.beginPath();ctx.moveTo(pad.l,Y(0));ctx.lineTo(W-pad.r,Y(0));ctx.stroke()}
   ctx.setLineDash([]);
   ctx.fillStyle='#5b6b7f';ctx.font='600 12px -apple-system,Segoe UI,sans-serif';
-  ctx.textAlign='left';ctx.fillText('groei 6 maanden →',pad.l+6,H-8);
-  ctx.textAlign='right';ctx.fillText('↑ groei 1 week',W-pad.r,pad.t-6);
+  ctx.textAlign='left';ctx.fillText('groei 6 maanden â',pad.l+6,H-8);
+  ctx.textAlign='right';ctx.fillText('â groei 1 week',W-pad.r,pad.t-6);
   pts.forEach(function(r){
     var px=X(r.g6m),py=Y(r.g1w);
     ctx.beginPath();ctx.arc(px,py,7.5,0,6.2832);
@@ -1479,7 +1479,7 @@ function drawIntelChart(){
     ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();
     INTEL.pts.push({px:px,py:py,r:r});
   });
-  if(lg)lg.innerHTML='<span><span class="idot" style="background:#2563eb"></span>aandeel</span><span><span class="idot" style="background:#d97706"></span>ETF</span><span><span class="idot" style="background:#15803d"></span>beursindex</span><span>horizontaal: groei 6 maanden · verticaal: groei 1 week</span>';
+  if(lg)lg.innerHTML='<span><span class="idot" style="background:#2563eb"></span>aandeel</span><span><span class="idot" style="background:#d97706"></span>ETF</span><span><span class="idot" style="background:#15803d"></span>beursindex</span><span>horizontaal: groei 6 maanden Â· verticaal: groei 1 week</span>';
 }
 function renderIntel(){
   if(INTEL.lvl!=='intel')return;
@@ -1491,7 +1491,7 @@ function renderIntel(){
   var age=$('intelAge');
   if(age)age.textContent=INTEL.rowsAt?('gegevens van '+iTime(INTEL.rowsAt)):'';
   var st=$('intelStat');
-  if(st)st.textContent=INTEL.busy?'⏳ laden…':(INTEL.rows.length?(INTEL.rows.length+' effecten · 20 jaar dagkoersen · dagelijks bijgewerkt'):'nog geen gegevens');
+  if(st)st.textContent=INTEL.busy?'â³ ladenâ¦':(INTEL.rows.length?(INTEL.rows.length+' effecten Â· 20 jaar dagkoersen Â· dagelijks bijgewerkt'):'nog geen gegevens');
   var nn=$('intelNote');
   if(nn)nn.textContent=INTEL.note||'';
   var hasDD=!!(INTEL.dd&&INTEL.ddOn);
@@ -1518,7 +1518,7 @@ async function loadIntel(force){
     INTEL.byS={};INTEL.rows.forEach(function(r){INTEL.byS[r.s]=r});
     if(!INTEL.sel){INTEL.sel={};INTEL.rows.forEach(function(r){INTEL.sel[r.s]=1});intelSaveSel()}
     intelFillFilterOptions();
-    try{localStorage.setItem('belegsim.intel.cache7',JSON.stringify({rows:INTEL.rows,at:INTEL.rowsAt}))}catch(e){}
+    try{localStorage.setItem('belegsim.intel.cache8',JSON.stringify({rows:INTEL.rows,at:INTEL.rowsAt}))}catch(e){}
   }catch(e){INTEL.note='Kon de gegevens niet laden: '+(e&&e.message?e.message:e)}
   INTEL.busy=false;renderIntel();
   if(INTEL.dd)loadCloseOn(INTEL.dd);
@@ -1540,7 +1540,7 @@ async function chatSend(){
   if(!q||INTEL.chatBusy)return;
   INTEL.chatBusy=true;
   var out=$('chatOut'),wrap=$('chatChartWrap'),lg=$('chatLegend');
-  if(out)out.textContent='⏳ Intel denkt na over je vraag…';
+  if(out)out.textContent='â³ Intel denkt na over je vraagâ¦';
   if(wrap)wrap.style.display='none';
   if(lg)lg.innerHTML='';
   try{
@@ -1559,15 +1559,36 @@ async function chatSend(){
   }
   INTEL.chatBusy=false;
 }
+function chatEnsureSelVisible(f){
+  var syms=Object.keys(intelSel());
+  if(!syms.length)return;
+  var hide=function(fn){return syms.some(function(s){var r=INTEL.byS[s];return r&&!fn(r)})};
+  var q=(f.q||'').toLowerCase();
+  if(q&&hide(function(r){return r.name.toLowerCase().indexOf(q)>=0||r.s.toLowerCase().indexOf(q)>=0}))f.q='';
+  if(f.type!=='alle'&&hide(function(r){return r.typ===f.type}))f.type='alle';
+  if(f.idx!=='alle'&&hide(function(r){return (r.indices||[]).indexOf(f.idx)>=0}))f.idx='alle';
+  if(f.land!=='alle'&&hide(function(r){return r.country===f.land}))f.land='alle';
+  if(f.g6!=null&&hide(function(r){return r.g6m!=null&&isFinite(r.g6m)&&r.g6m>=f.g6}))f.g6=null;
+  if(f.g1!=null&&hide(function(r){return r.g1w!=null&&isFinite(r.g1w)&&r.g1w>=f.g1}))f.g1=null;
+}
 function chatApplySelect(ch){
   var f=INTEL.f;
+  var idxs={},lnd={},sorts={g6:1,g1:1,g1y:1,g5y:1,g20y:1,naam:1,koers:1};
+  INTEL.rows.forEach(function(r){(r.indices||[]).forEach(function(i){idxs[i]=1});if(r.country)lnd[r.country]=1});
   f.q=String(ch.q||'');
   f.type=(ch.soort==='a'||ch.soort==='e'||ch.soort==='i')?ch.soort:'alle';
-  f.idx=String(ch.idx||'alle');
-  f.land=String(ch.land||'alle');
+  f.idx=(ch.idx&&idxs[ch.idx])?String(ch.idx):'alle';
+  f.land=(ch.land&&lnd[ch.land])?String(ch.land):'alle';
   f.g6=(ch.g6!=null&&isFinite(Number(ch.g6)))?Number(ch.g6):null;
   f.g1=(ch.g1!=null&&isFinite(Number(ch.g1)))?Number(ch.g1):null;
-  f.sort=String(ch.sort||'g6');
+  f.sort=sorts[ch.sort]?String(ch.sort):'g6';
+  if(ch.alle){INTEL.sel={};INTEL.rows.forEach(function(r){INTEL.sel[r.s]=1})}
+  else if(Array.isArray(ch.symbols)&&ch.symbols.length){
+    var ns={},nn=0;
+    ch.symbols.forEach(function(s){if(INTEL.byS[s]){ns[s]=1;nn++}});
+    if(nn)INTEL.sel=ns;
+  }
+  chatEnsureSelVisible(f);
   var e1=$('ifQ');if(e1)e1.value=f.q;
   var e2=$('ifType');if(e2)e2.value=f.type;
   var e3=$('ifIdx');if(e3)e3.value=f.idx;
@@ -1575,12 +1596,6 @@ function chatApplySelect(ch){
   var e5=$('ifG6');if(e5)e5.value=(f.g6!=null?f.g6:'');
   var e6=$('ifG1');if(e6)e6.value=(f.g1!=null?f.g1:'');
   var e7=$('ifSort');if(e7)e7.value=f.sort;
-  if(ch.alle){INTEL.sel={};INTEL.rows.forEach(function(r){INTEL.sel[r.s]=1})}
-  else if(Array.isArray(ch.symbols)&&ch.symbols.length){
-    var ns={},nn=0;
-    ch.symbols.forEach(function(s){if(INTEL.byS[s]){ns[s]=1;nn++}});
-    if(nn)INTEL.sel=ns;
-  }
   intelSaveSel();
 }
 async function chatRender(ch){
@@ -1589,7 +1604,7 @@ async function chatRender(ch){
     if(wrap)wrap.style.display='none';
     chatApplySelect(ch);
     var nSel=Object.keys(intelSel()).length;
-    if(out)out.innerHTML='<p style="margin:6px 0">'+esc(ch.answer||'Selectie bijgewerkt.')+'</p><p class="isym">'+esc(String(nSel))+' effecten geselecteerd · filters toegepast op de tabel</p>';
+    if(out)out.innerHTML='<p style="margin:6px 0">'+esc(ch.answer||'Selectie bijgewerkt.')+'</p><p class="isym">'+esc(String(nSel))+' effecten geselecteerd Â· filters toegepast op de tabel</p>';
     renderIntel();
     return;
   }
@@ -1602,8 +1617,8 @@ async function chatRender(ch){
   var from=String(ch.from||'2006-12-20').slice(0,10),to=String(ch.to||new Date().toISOString().slice(0,10)).slice(0,10);
   var bekend=syms.filter(function(s){return INTEL.byS[s]});
   var onbekend=syms.filter(function(s){return !INTEL.byS[s]});
-  var intro=esc(ch.title||'')+(ch.answer?' · '+esc(ch.answer):'');
-  if(onbekend.length)intro+=(intro?' · ':'')+'niet in universum: '+esc(onbekend.join(', '));
+  var intro=esc(ch.title||'')+(ch.answer?' Â· '+esc(ch.answer):'');
+  if(onbekend.length)intro+=(intro?' Â· ':'')+'niet in universum: '+esc(onbekend.join(', '));
   if(out)out.innerHTML='<p style="margin:6px 0">'+intro+'</p>';
   if(!bekend.length){if(wrap)wrap.style.display='none';return}
   var series=[];
@@ -1671,7 +1686,7 @@ function chatDraw(series,isReturn){
     ctx.stroke();
   });
   if(wrap)wrap.style.display='';
-  if(lg)lg.innerHTML=series.map(function(se,si){return '<span><span class="idot" style="background:'+colors[si%colors.length]+'"></span>'+esc(se.s)+'</span>'}).join('')+'<span>'+(isReturn?'geïndiceerd (start=100, dividend-gecorrigeerd)':'slotkoers')+' · '+esc(t0)+' t/m '+esc(t1)+'</span>';
+  if(lg)lg.innerHTML=series.map(function(se,si){return '<span><span class="idot" style="background:'+colors[si%colors.length]+'"></span>'+esc(se.s)+'</span>'}).join('')+'<span>'+(isReturn?'geÃ¯ndiceerd (start=100, dividend-gecorrigeerd)':'slotkoers')+' Â· '+esc(t0)+' t/m '+esc(t1)+'</span>';
 }
 function intelSetLevel(l){
   INTEL.lvl=l;
@@ -1722,7 +1737,7 @@ function intelRowFor(sym){
     var bx=$('intelFilterBox');if(!bx)return;
     var open=bx.style.display==='none';
     bx.style.display=open?'':'none';
-    fb.textContent='🔎 Filter';
+    fb.textContent='ð Filter';
   });
   ['ifQ','ifType','ifIdx','ifLand','ifG6','ifG1','ifSort'].forEach(function(id){
     var el=$(id);if(!el)return;
@@ -1771,7 +1786,7 @@ function intelRowFor(sym){
         tip.innerHTML='<b>'+esc(rr.name)+'</b> <span class="isym">'+esc(rr.s)+'</span><br>'
           +'slot: '+esc(iPrice(rr))+'<br>'
           +'beurs: '+esc(iEx(rr))+'<br>'
-          +'1 week: '+iPct(rr.g1w)+' · 6 mnd: '+iPct(rr.g6m)+' · 1 jaar: '+iPct(rr.g1y)+' · 5 jaar: '+iPct(rr.g5y)+' · 20 jaar: '+iPct(rr.g20y);
+          +'1 week: '+iPct(rr.g1w)+' Â· 6 mnd: '+iPct(rr.g6m)+' Â· 1 jaar: '+iPct(rr.g1y)+' Â· 5 jaar: '+iPct(rr.g5y)+' Â· 20 jaar: '+iPct(rr.g20y);
         tip.style.display='block';
         var maxw=(cv.parentNode&&cv.parentNode.clientWidth)||900;
         var tx=best.px+14;if(tx>maxw-200)tx=Math.max(4,best.px-210);
@@ -1809,7 +1824,7 @@ $('subT').addEventListener('click',function(){simSetView('totaal')});
 
 
 /* ================= INIT ================= */
-try{document.body.insertAdjacentHTML('afterbegin','<div class="msg info" id="bootMsg" style="margin:14px">⏳ Script gestart; verbinden met database…</div>')}catch(e){}
+try{document.body.insertAdjacentHTML('afterbegin','<div class="msg info" id="bootMsg" style="margin:14px">â³ Script gestart; verbinden met databaseâ¦</div>')}catch(e){}
 (async function init(){
   try{
     await loadScenarios();
@@ -1825,12 +1840,12 @@ try{document.body.insertAdjacentHTML('afterbegin','<div class="msg info" id="boo
     intelInitSel();
     intelCacheLoad();
     await accrueInterest();
-    var bm=$('bootMsg');if(bm)bm.textContent='⏳ Data geladen; overzicht opbouwen…';
+    var bm=$('bootMsg');if(bm)bm.textContent='â³ Data geladen; overzicht opbouwenâ¦';
     await refreshQuotes(true);
     await maybeSnapshot(false);
     renderAll();
     var bmr=$('bootMsg');if(bmr)bmr.remove();
-    try{var vb=document.createElement('span');vb.className='badge';vb.style.cssText='background:#ecfdf5;color:#065f46';vb.textContent='✓ verbonden';var hd=document.querySelector('header.top');if(hd)hd.appendChild(vb)}catch(e2){}
+    try{var vb=document.createElement('span');vb.className='badge';vb.style.cssText='background:#ecfdf5;color:#065f46';vb.textContent='â verbonden';var hd=document.querySelector('header.top');if(hd)hd.appendChild(vb)}catch(e2){}
   }catch(e){
     var bme=$('bootMsg');if(bme)bme.remove();
     document.body.insertAdjacentHTML('afterbegin','<div class="msg err" style="margin:14px">Kon de database niet bereiken: '+esc(e.message)+'. Ververs de pagina of probeer het later opnieuw.</div>');
