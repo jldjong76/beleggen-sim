@@ -1048,3 +1048,1012 @@ $('scenOpslaan').addEventListener('click',async function(){
   btn.disabled=false;
 });
 $('scenDel').addEventListener('click',async function(){
+  if(scenarios.length<2){setMsg('scenMsg','info','Het laatste scenario kan niet gewist worden.');return}
+  var btn=this;
+  if(btn.dataset.armed!=='1'){
+    btn.dataset.armed='1';btn.textContent='Zeker weten?';
+    setTimeout(function(){if(btn.dataset.armed==='1'){btn.dataset.armed='';btn.textContent='🗑 Wissen'}},4000);
+    return;
+  }
+  btn.dataset.armed='';btn.textContent='🗑 Wissen';
+  btn.disabled=true;
+  try{
+    var weg=null;scenarios.forEach(function(x){if(x.id===scenarioId)weg=x});
+    await sbDeleteFiltered('belegsim_events','scenario=eq.'+encodeURIComponent(scenarioId));
+    await sbDeleteFiltered('belegsim_history','scenario=eq.'+encodeURIComponent(scenarioId));
+    await sbDeleteFiltered('belegsim_scenarios','id=eq.'+encodeURIComponent(scenarioId));
+    await loadScenarios();
+    setMsg('scenMsg','ok','Scenario "'+esc(weg?weg.name:'')+'" is gewist.');
+    await switchScenario(scenarios[0].id);
+  }catch(e){setMsg('scenMsg','err','Mislukt: '+esc(e.message))}
+  btn.disabled=false;
+});
+
+/* ================= ZOEKEN & KOPEN ================= */
+var zoekTimer=null;
+$('kZoek').addEventListener('input',function(){
+  clearTimeout(zoekTimer);
+  var q=this.value.trim();
+  if(q.length<2){$('kZoekres').style.display='none';return}
+  zoekTimer=setTimeout(function(){doZoek(q)},350);
+});
+var zoekRes=null;
+function zoekItemHTML(x,q,loading){
+  var pr;
+  if(loading)pr='<span class="mt">koers ophalen…</span>';
+  else if(q&&typeof q.price==='number'){
+    var rate=q.currency==='EUR'?1:(rates[q.currency]==null?null:num(rates[q.currency]));
+    pr='<b>'+esc(fmtC(q.price,q.currency))+'</b>'+(rate!=null?' <span class="mt">≈ '+esc(fmtE(q.price*rate))+'</span>':'');
+  }else pr='<span class="mt">geen koers</span>';
+  return '<div class="it" data-i="'+zoekRes.indexOf(x)+'"><div class="nm">'+esc(x.name)+' <a class="ylk" href="https://finance.yahoo.com/quote/'+encodeURIComponent(x.symbol)+'" target="_blank" rel="noopener" title="Yahoo Finance-pagina (opent nieuw tabblad)">↗</a></div><div class="mt">'+esc(x.symbol)+' · '+esc(x.exchange||'')+' · '+(x.type==='ETF'?'ETF':(x.type==='MUTUALFUND'?'fonds':'aandeel'))+'</div><div class="pr">'+pr+'</div></div>';
+}
+function renderZoekres(qr){
+  var box=$('kZoekres');
+  if(!zoekRes)return;
+  box.innerHTML=zoekRes.map(function(x){var q=(qr&&qr.quotes)?qr.quotes[x.symbol]:null;return zoekItemHTML(x,q,qr==null)}).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.it'),function(it){
+    it.addEventListener('click',function(ev){
+      if(ev&&ev.target&&ev.target.closest&&ev.target.closest('a.ylk'))return;
+      var x=zoekRes[parseInt(it.dataset.i,10)];
+      pickBuyEffect(x.symbol,x.name,x.exchange,x.type);
+    });
+  });
+}
+async function doZoek(q){
+  var res;
+  try{res=await relay('search',{q:q})}catch(e){return}
+  var box=$('kZoekres');
+  if(!res.quotes||!res.quotes.length){zoekRes=null;box.innerHTML='<div class="it"><div class="nm">Niets gevonden</div><div class="mt">Probeer een tickersymbool zoals AAPL of VWRL.AS</div></div>';box.style.display='block';return}
+  zoekRes=res.quotes;
+  renderZoekres(null);
+  box.style.display='block';
+  try{
+    var qr=await relay('quotes',{symbols:zoekRes.map(function(x){return x.symbol}),currencies:[]});
+    if(qr&&qr.quotes){
+      Object.keys(qr.quotes).forEach(function(s){quotes[s]=qr.quotes[s]});
+      Object.keys(qr.rates||{}).forEach(function(c){rates[c]=qr.rates[c]});
+      var miss={},mc;
+      Object.keys(qr.quotes).forEach(function(s){var c=qr.quotes[s].currency;if(c&&c!=='EUR'&&!(num(rates[c])>0))miss[c]=1});
+      mc=Object.keys(miss);
+      if(mc.length){try{var fr=await relay('quotes',{symbols:[],currencies:mc});if(fr&&fr.rates)Object.keys(fr.rates).forEach(function(c){rates[c]=fr.rates[c]})}catch(e2){}}
+      renderZoekres(qr);
+    }
+  }catch(e){}
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest||!e.target.closest('.zoekwrap'))$('kZoekres').style.display='none';
+});
+async function pickBuyEffect(symbol,name,exchange,type){
+  buySel={symbol:symbol,name:name,exchange:exchange||'',type:type||''};
+  $('kZoekres').style.display='none';
+  $('kZoek').value=symbol+' · '+(name||'');
+  $('kPrijs').innerHTML='<span class="note">koers ophalen…</span>';
+  try{
+    var res=await relay('quotes',{symbols:[symbol],currencies:[]});
+    var q=res.quotes&&res.quotes[symbol];
+    if(q&&!q.error){
+      quotes[symbol]=q;
+      if(q.currency&&q.currency!=='EUR'&&!(num(rates[q.currency])>0)){try{var fr=await relay('quotes',{symbols:[],currencies:[q.currency]});if(fr&&fr.rates&&fr.rates[q.currency]!=null)rates[q.currency]=fr.rates[q.currency]}catch(e2){}}
+      buySel.currency=q.currency;
+    }
+  }catch(e){}
+  renderPrices();renderBuyPreview();
+  try{$('kAantal').focus()}catch(e){}
+}
+$('kAantal').addEventListener('input',renderBuyPreview);
+$('kMode').addEventListener('change',function(){
+  var b=this.value==='bedrag';
+  $('kAantalLbl').textContent=b?'Bedrag (€)':'Aantal';
+  $('kAantal').step=b?'0.01':(CH[view]&&CH[view].fractional?'0.0001':'1');
+  $('kAantal').min=b?'0.01':'0';
+  $('kAantal').placeholder=b?'bijv. 200':'0';
+  $('kAantal').value='';
+  renderBuyPreview();
+});
+$('kReset').addEventListener('click',function(){
+  buySel=null;$('kZoek').value='';$('kAantal').value='';$('kZoekres').style.display='none';
+  $('kPrijs').textContent='—';setMsg('kPreview','info','Zoek hierboven een effect; de huidige koers verschijnt automatisch.');
+});
+$('kDoe').addEventListener('click',async function(){
+  if(view==='totaal'||!CH[view]||!buySel)return;
+  var st=activeState();
+  var q=quotes[buySel.symbol];
+  if(!q||typeof q.price!=='number'){setMsg('kPreview','err','Geen koers beschikbaar.');return}
+  var bedragMode=$('kMode').value==='bedrag';
+  var invoer=num($('kAantal').value);
+  var qty=invoer;
+  if(bedragMode){
+    qty=qtyForBedrag(invoer,buySel.symbol,q.exchange||buySel.exchange,q.currency||buySel.currency,q.price,buySel.type==='ETF');
+    if(!(qty>0)){setMsg('kPreview','err','Met dit bedrag kun je niets kopen: de kosten zijn hoger dan het bedrag.');return}
+  }else{
+    if(!(qty>0)){setMsg('kPreview','err','Vul een aantal in.');return}
+    if(!CH[view].fractional&&qty!==Math.floor(qty)){setMsg('kPreview','err','Vul een geheel aantal in (geen fracties bij '+CH[view].label+').');return}
+  }
+  var isEtf=buySel.type==='ETF';
+  var p=calcTrade(view,'buy',buySel.symbol,q.exchange||buySel.exchange,q.currency||buySel.currency,q.price,qty,isEtf);
+  if(p.error){setMsg('kPreview','err',esc(p.error));return}
+  if(p.total>st.wacht+1e-9){setMsg('kPreview','err','Niet genoeg geld in de wacht.');return}
+  var feeForEvent=p.fees-p.connect;
+  var ev={channel:view,kind:'buy',symbol:buySel.symbol,name:q.name||buySel.name,qty:r6(qty),price:q.price,currency:q.currency||'EUR',fx_rate:p.rate,amount_eur:r2(-(p.valueEur+feeForEvent)),fee_eur:r2(feeForEvent),tax_eur:0,fee_breakdown:{commission:p.commission,handling:p.handling,exchFee:p.exchFee,fx:p.fx},meta:{exchange:q.exchange||buySel.exchange,type:buySel.type,valueEur:r2(p.valueEur)},scenario:scenarioId};
+  var btn=this;btn.disabled=true;btn.textContent='Bezig…';
+  try{
+    await sbInsert('belegsim_events',[ev]);
+    if(p.connect>0){
+      await sbInsert('belegsim_events',[{channel:view,kind:'connectfee',symbol:null,name:'Aansluitkosten '+(q.exchange||buySel.exchange),qty:null,price:null,currency:'EUR',fx_rate:1,amount_eur:-r2(p.connect),fee_eur:r2(p.connect),tax_eur:0,fee_breakdown:null,meta:{exchange:q.exchange||buySel.exchange,year:new Date().getFullYear()},scenario:scenarioId}]);
+    }
+    await loadEvents();
+    await maybeSnapshot(true);
+    renderAll();
+    toast('Gekocht: '+fmtN(qty)+' × '+buySel.symbol+' voor '+fmtE(p.total),true);
+    $('kReset').click();
+  }catch(e){setMsg('kPreview','err','Opslaan mislukt: '+esc(e.message))}
+  btn.disabled=false;btn.textContent='Kopen';
+});
+
+/* ================= VERKOPEN ================= */
+$('vEffect').addEventListener('change',function(){renderSellPreview();renderPrices()});
+$('vAantal').addEventListener('input',renderSellPreview);
+$('vReset').addEventListener('click',function(){
+  $('vAantal').value='';$('vEffect').value='';renderSellPreview();
+});
+$('vDoe').addEventListener('click',async function(){
+  if(view==='totaal')return;
+  var sym=$('vEffect').value;
+  var st=activeState();
+  var h=st.holdings.filter(function(x){return x.symbol===sym})[0];
+  if(!h){setMsg('vPreview','err','Kies een effect uit je bezit.');return}
+  var qty=num($('vAantal').value);
+  var q=quotes[sym];
+  if(!q||typeof q.price!=='number'){setMsg('vPreview','err','Geen koers beschikbaar.');return}
+  if(!(qty>0)){setMsg('vPreview','err','Vul een aantal in.');return}
+  if(!CH[view].fractional&&qty!==Math.floor(qty)){setMsg('vPreview','err','Vul een geheel aantal in.');return}
+  if(qty>h.qty+1e-9){setMsg('vPreview','err','Te veel: je bezit '+fmtN(h.qty)+'.');return}
+  var p=calcTrade(view,'sell',sym,q.exchange||h.exchange,q.currency||h.currency,q.price,qty,true);
+  if(p.error){setMsg('vPreview','err',esc(p.error));return}
+  var ev={channel:view,kind:'sell',symbol:sym,name:h.name,qty:r6(qty),price:q.price,currency:q.currency||h.currency,fx_rate:p.rate,amount_eur:r2(p.total),fee_eur:r2(p.fees),tax_eur:0,fee_breakdown:{commission:p.commission,handling:p.handling,exchFee:p.exchFee,fx:p.fx},meta:{exchange:q.exchange||h.exchange,valueEur:r2(p.valueEur)},scenario:scenarioId};
+  var btn=this;btn.disabled=true;btn.textContent='Bezig…';
+  try{
+    await sbInsert('belegsim_events',[ev]);
+    await loadEvents();
+    await maybeSnapshot(true);
+    renderAll();
+    toast('Verkocht: '+fmtN(qty)+' × '+sym+'; '+fmtE(p.total)+' naar de wacht',true);
+    $('vReset').click();
+  }catch(e){setMsg('vPreview','err','Opslaan mislukt: '+esc(e.message))}
+  btn.disabled=false;btn.textContent='Verkopen';
+});
+
+/* ================= STORTEN (direct beschikbaar) ================= */
+$('stortBtn').addEventListener('click',async function(){
+  if(view==='totaal'||!CH[view]){setMsg('stortMsg','err','Kies eerst een kanaal (DEGIRO of IBKR): op het tabblad Totaal kun je niet storten.');return}
+  var bedrag=num($('stortBedrag').value);
+  if(!(bedrag>0)){setMsg('stortMsg','err','Vul een bedrag in (meer dan €0).');return}
+  if(bedrag>10000000){setMsg('stortMsg','err','Dat is wel erg gul: max. €10.000.000 per storting.');return}
+  var now=new Date();
+  var ev={channel:view,kind:'deposit',symbol:null,name:'Storting',qty:null,price:null,currency:'EUR',fx_rate:1,amount_eur:r2(bedrag),fee_eur:0,tax_eur:0,fee_breakdown:null,meta:{settleAt:now.toISOString(),bruto:r2(bedrag)},scenario:scenarioId};
+  var btn=this;btn.disabled=true;btn.textContent='Bezig…';
+  try{
+    await sbInsert('belegsim_events',[ev]);
+    await loadEvents();
+    await maybeSnapshot(true);
+    renderAll();
+    toast('Storting van '+fmtE(bedrag)+' geregistreerd; direct beschikbaar in de wacht.',true);
+    $('stortBedrag').value='';
+    setMsg('stortMsg','ok','De storting staat direct in de wacht en kan meteen worden ingezet.');
+  }catch(e){setMsg('stortMsg','err','Opslaan mislukt: '+esc(e.message))}
+  btn.disabled=false;btn.textContent='Storten op '+CH[view].label;
+});
+
+/* ================= INTEL (v5.0: marktzichten per kanaal) ================= */
+var INTEL={lvl:'sim',sel:null,f:{q:'',type:'alle',idx:'alle',land:'alle',g6:null,g1:null,sort:'g6'},rows:[],rowsAt:0,byS:{},busy:false,viewRows:[],pts:[],hover:null,note:'',dd:'',ddOn:null,chatBusy:false,fOptDone:false};
+var UNIVERSE={
+degiro:[
+{s:'ASML.AS',t:'a',r:'eu'},
+{s:'HEIA.AS',t:'a',r:'eu'},
+{s:'AD.AS',t:'a',r:'eu'},
+{s:'INGA.AS',t:'a',r:'eu'},
+{s:'KPN.AS',t:'a',r:'eu'},
+{s:'WKL.AS',t:'a',r:'eu'},
+{s:'REN.AS',t:'a',r:'eu'},
+{s:'MT.AS',t:'a',r:'eu'},
+{s:'EXO.AS',t:'a',r:'eu'},
+{s:'IMCD.AS',t:'a',r:'eu'},
+{s:'PRX.AS',t:'a',r:'eu'},
+{s:'ADYEN.AS',t:'a',r:'eu'},
+{s:'SBMO.AS',t:'a',r:'eu'},
+{s:'PHIA.AS',t:'a',r:'eu'},
+{s:'ABI.BR',t:'a',r:'eu'},
+{s:'KBC.BR',t:'a',r:'eu'},
+{s:'SAP.DE',t:'a',r:'eu'},
+{s:'SIE.DE',t:'a',r:'eu'},
+{s:'ALV.DE',t:'a',r:'eu'},
+{s:'MBG.DE',t:'a',r:'eu'},
+{s:'BMW.DE',t:'a',r:'eu'},
+{s:'VOW3.DE',t:'a',r:'eu'},
+{s:'BAS.DE',t:'a',r:'eu'},
+{s:'BAYN.DE',t:'a',r:'eu'},
+{s:'DTE.DE',t:'a',r:'eu'},
+{s:'MUV2.DE',t:'a',r:'eu'},
+{s:'CON.DE',t:'a',r:'eu'},
+{s:'HNR1.DE',t:'a',r:'eu'},
+{s:'MC.PA',t:'a',r:'eu'},
+{s:'OR.PA',t:'a',r:'eu'},
+{s:'AIR.PA',t:'a',r:'eu'},
+{s:'TTE.PA',t:'a',r:'eu'},
+{s:'SAN.PA',t:'a',r:'eu'},
+{s:'CAP.PA',t:'a',r:'eu'},
+{s:'SU.PA',t:'a',r:'eu'},
+{s:'BNP.PA',t:'a',r:'eu'},
+{s:'URW.PA',t:'a',r:'eu'},
+{s:'SHEL.L',t:'a',r:'eu'},
+{s:'AZN.L',t:'a',r:'eu'},
+{s:'HSBA.L',t:'a',r:'eu'},
+{s:'BP.L',t:'a',r:'eu'},
+{s:'GSK.L',t:'a',r:'eu'},
+{s:'RIO.L',t:'a',r:'eu'},
+{s:'NESN.SW',t:'a',r:'eu'},
+{s:'RO.SW',t:'a',r:'eu'},
+{s:'NOVN.SW',t:'a',r:'eu'},
+{s:'UBSG.SW',t:'a',r:'eu'},
+{s:'NOVO-B.CO',t:'a',r:'eu'},
+{s:'ERIC-B.ST',t:'a',r:'eu'},
+{s:'NOKIA.HE',t:'a',r:'eu'},
+{s:'AAPL',t:'a',r:'us'},
+{s:'MSFT',t:'a',r:'us'},
+{s:'NVDA',t:'a',r:'us'},
+{s:'GOOGL',t:'a',r:'us'},
+{s:'AMZN',t:'a',r:'us'},
+{s:'META',t:'a',r:'us'},
+{s:'TSLA',t:'a',r:'us'},
+{s:'AVGO',t:'a',r:'us'},
+{s:'JPM',t:'a',r:'us'},
+{s:'V',t:'a',r:'us'},
+{s:'KO',t:'a',r:'us'},
+{s:'WMT',t:'a',r:'us'},
+{s:'VWRL.AS',t:'e',r:'eu'},
+{s:'VUSA.AS',t:'e',r:'eu'},
+{s:'VEVE.AS',t:'e',r:'eu'},
+{s:'VEUR.AS',t:'e',r:'eu'},
+{s:'IWDA.AS',t:'e',r:'eu'},
+{s:'EMIM.AS',t:'e',r:'eu'},
+{s:'EUNL.DE',t:'e',r:'eu'},
+{s:'CSPX.L',t:'e',r:'eu'},
+{s:'EQQQ.L',t:'e',r:'eu'},
+{s:'SGLN.L',t:'e',r:'eu'},
+{s:'VGOV.L',t:'e',r:'eu'}
+],
+ibkr:[
+{s:'AAPL',t:'a',r:'us'},
+{s:'MSFT',t:'a',r:'us'},
+{s:'NVDA',t:'a',r:'us'},
+{s:'GOOGL',t:'a',r:'us'},
+{s:'AMZN',t:'a',r:'us'},
+{s:'META',t:'a',r:'us'},
+{s:'TSLA',t:'a',r:'us'},
+{s:'AVGO',t:'a',r:'us'},
+{s:'BRK-B',t:'a',r:'us'},
+{s:'LLY',t:'a',r:'us'},
+{s:'JPM',t:'a',r:'us'},
+{s:'V',t:'a',r:'us'},
+{s:'MA',t:'a',r:'us'},
+{s:'UNH',t:'a',r:'us'},
+{s:'XOM',t:'a',r:'us'},
+{s:'CVX',t:'a',r:'us'},
+{s:'WMT',t:'a',r:'us'},
+{s:'PG',t:'a',r:'us'},
+{s:'JNJ',t:'a',r:'us'},
+{s:'COST',t:'a',r:'us'},
+{s:'AMD',t:'a',r:'us'},
+{s:'INTC',t:'a',r:'us'},
+{s:'MU',t:'a',r:'us'},
+{s:'NFLX',t:'a',r:'us'},
+{s:'ORCL',t:'a',r:'us'},
+{s:'CRM',t:'a',r:'us'},
+{s:'ADBE',t:'a',r:'us'},
+{s:'CSCO',t:'a',r:'us'},
+{s:'QCOM',t:'a',r:'us'},
+{s:'TXN',t:'a',r:'us'},
+{s:'AMAT',t:'a',r:'us'},
+{s:'PANW',t:'a',r:'us'},
+{s:'CRWD',t:'a',r:'us'},
+{s:'PLTR',t:'a',r:'us'},
+{s:'SNOW',t:'a',r:'us'},
+{s:'MCD',t:'a',r:'us'},
+{s:'NKE',t:'a',r:'us'},
+{s:'SBUX',t:'a',r:'us'},
+{s:'HD',t:'a',r:'us'},
+{s:'TGT',t:'a',r:'us'},
+{s:'F',t:'a',r:'us'},
+{s:'GM',t:'a',r:'us'},
+{s:'BA',t:'a',r:'us'},
+{s:'CAT',t:'a',r:'us'},
+{s:'GE',t:'a',r:'us'},
+{s:'BAC',t:'a',r:'us'},
+{s:'PFE',t:'a',r:'us'},
+{s:'MRK',t:'a',r:'us'},
+{s:'ABBV',t:'a',r:'us'},
+{s:'T',t:'a',r:'us'},
+{s:'TSM',t:'a',r:'asia'},
+{s:'TM',t:'a',r:'asia'},
+{s:'SONY',t:'a',r:'asia'},
+{s:'BABA',t:'a',r:'asia'},
+{s:'PDD',t:'a',r:'asia'},
+{s:'MELI',t:'a',r:'us'},
+{s:'BHP',t:'a',r:'and'},
+{s:'SIEGY',t:'a',r:'eu'},
+{s:'NSRGY',t:'a',r:'eu'},
+{s:'NVS',t:'a',r:'eu'},
+{s:'RY',t:'a',r:'us'},
+{s:'TD',t:'a',r:'us'},
+{s:'ENB',t:'a',r:'us'},
+{s:'SHOP',t:'a',r:'us'},
+{s:'ASML',t:'a',r:'eu'},
+{s:'MC.PA',t:'a',r:'eu'},
+{s:'SAP.DE',t:'a',r:'eu'},
+{s:'NOVO-B.CO',t:'a',r:'eu'},
+{s:'7203.T',t:'a',r:'asia'},
+{s:'6758.T',t:'a',r:'asia'},
+{s:'9984.T',t:'a',r:'asia'},
+{s:'005930.KS',t:'a',r:'asia'},
+{s:'1329.T',t:'e',r:'asia'},
+{s:'SPY',t:'e',r:'us'},
+{s:'QQQ',t:'e',r:'us'},
+{s:'VTI',t:'e',r:'us'},
+{s:'VOO',t:'e',r:'us'},
+{s:'VXUS',t:'e',r:'us'},
+{s:'VEA',t:'e',r:'us'},
+{s:'VWO',t:'e',r:'us'},
+{s:'IWM',t:'e',r:'us'},
+{s:'GLD',t:'e',r:'us'},
+{s:'SLV',t:'e',r:'us'},
+{s:'TLT',t:'e',r:'us'},
+{s:'AGG',t:'e',r:'us'},
+{s:'LQD',t:'e',r:'us'},
+{s:'SCHD',t:'e',r:'us'},
+{s:'JEPI',t:'e',r:'us'},
+{s:'ARKK',t:'e',r:'us'}
+]};
+var EXLBL={euronext_nl:'Euronext NL',us:'VS',ca:'Canada',xetra:'Xetra',tradegate:'Tradegate',frankfurt:'Frankfurt',lse:'Londen',other_eu:'Europa',asia:'Azië',other:'Anders'};
+function intelSel(){if(!INTEL.sel)return {};return INTEL.sel}
+function intelSaveSel(){if(!INTEL.sel)return;try{localStorage.setItem('belegsim.intel.sel6',JSON.stringify(INTEL.sel))}catch(e){}}
+function intelInitSel(){
+  var st=null;try{st=JSON.parse(localStorage.getItem('belegsim.intel.sel6')||'null')}catch(e){st=null}
+  INTEL.sel=(st&&typeof st==='object'&&!Array.isArray(st))?st:null;
+}
+function intelCacheLoad(){
+  try{
+    var c=JSON.parse(localStorage.getItem('belegsim.intel.cache9')||'null');
+    if(c&&Array.isArray(c.rows)){
+      INTEL.rows=c.rows;INTEL.rowsAt=c.at||0;INTEL.byS={};
+      INTEL.rows.forEach(function(r){INTEL.byS[r.s]=r});
+    }
+  }catch(e){}
+}
+function iPct(v){if(v==null||!isFinite(v))return '—';return (v>=0?'+':'')+v.toFixed(1).replace('.',',')+'%'}
+function iPct0(v){return (v>=0?'+':'')+v.toFixed(1).replace('.',',')+'%'}
+function iPrice(r){if(!r||r.last_c==null||!isFinite(r.last_c))return '—';return (r.currency||'')+' '+r.last_c.toFixed(2).replace('.',',')}
+function iEx(r){if(!r||!r.exchange)return '—';return EXLBL[exGroup(r.exchange)]||r.exchange}
+function iCls(v){return (v!=null&&isFinite(v))?(v>=0?'iup':'idn'):''}
+function iTime(ms){var d=new Date(ms);function p(n){return (n<10?'0':'')+n}return p(d.getHours())+':'+p(d.getMinutes())}
+function intelFiltered(){
+  var f=INTEL.f,q=(f.q||'').toLowerCase();
+  var rows=INTEL.rows.filter(function(r){
+    if(q&&r.name.toLowerCase().indexOf(q)<0&&r.s.toLowerCase().indexOf(q)<0)return false;
+    if(f.type!=='alle'&&r.typ!==f.type)return false;
+    if(f.idx!=='alle'&&(r.indices||[]).indexOf(f.idx)<0)return false;
+    if(f.land!=='alle'&&r.country!==f.land)return false;
+    if(f.g6!=null&&!(r.g6m!=null&&isFinite(r.g6m)&&r.g6m>=f.g6))return false;
+    if(f.g1!=null&&!(r.g1w!=null&&isFinite(r.g1w)&&r.g1w>=f.g1))return false;
+    return true;
+  });
+  rows.sort(function(a,b){
+    var k=INTEL.f.sort;
+    function gt(x,y){return ((y!=null&&isFinite(y)?y:-1e12)-(x!=null&&isFinite(x)?x:-1e12))}
+    if(k==='naam')return (a.name<b.name?-1:(a.name>b.name?1:0));
+    if(k==='koers')return gt(a.last_c,b.last_c);
+    if(k==='g1')return gt(a.g1w,b.g1w);
+    if(k==='g1y')return gt(a.g1y,b.g1y);
+    if(k==='g5y')return gt(a.g5y,b.g5y);
+    if(k==='g20y')return gt(a.g20y,b.g20y);
+    return gt(a.g6m,b.g6m);
+  });
+  return rows;
+}
+function intelIdxRows(){
+  return INTEL.rows.filter(function(r){return r.typ==='i'});
+}
+function intelFillFilterOptions(){
+  var idx={},lnd={};
+  INTEL.rows.forEach(function(r){(r.indices||[]).forEach(function(i){idx[i]=1});if(r.country)lnd[r.country]=1});
+  var L={NL:'Nederland',BE:'België',FR:'Frankrijk',GB:'Groot-Brittannië',US:'Verenigde Staten',DE:'Duitsland',IE:'Ierland',CH:'Zwitserland',CA:'Canada',JP:'Japan',DK:'Denemarken',SE:'Zweden',FI:'Finland',NO:'Noorwegen',IT:'Italië',ES:'Spanje',AU:'Australië',HK:'Hongkong',SG:'Singapore'};
+  var iSel=$('ifIdx'),lSel=$('ifLand');
+  if(iSel){
+    var cur=iSel.value||'alle',hh='<option value="alle">Alle</option>';
+    Object.keys(idx).sort().forEach(function(k){hh+='<option value="'+esc(k)+'">'+esc(k)+'</option>'});
+    iSel.innerHTML=hh;iSel.value=cur;
+  }
+  if(lSel){
+    var cur2=lSel.value||'alle',h2='<option value="alle">Alle</option>';
+    Object.keys(lnd).sort().forEach(function(k){h2+='<option value="'+esc(k)+'">'+esc(L[k]||k)+'</option>'});
+    lSel.innerHTML=h2;lSel.value=cur2;
+  }
+  INTEL.fOptDone=true;
+}
+function intelToggle(sym,on){
+  if(!INTEL.sel)return;
+  if(on)INTEL.sel[sym]=1;else delete INTEL.sel[sym];
+  intelSaveSel();intelSyncAll();drawIntelChart();
+}
+function intelSyncAll(){
+  var vis=INTEL.viewRows||[];
+  var sel=intelSel();var n=0;
+  vis.forEach(function(r){if(sel[r.s])n++});
+  var all=vis.length>0&&n===vis.length;
+  var el=$('intelAll');if(el)el.checked=all;
+  var c=$('intelCount');if(c)c.textContent=n+' van '+vis.length+' geselecteerd';
+}
+function renderIntelTable(){
+  var sel=intelSel();
+  var hasDD=!!(INTEL.dd&&INTEL.ddOn);
+  var h='';
+  (INTEL.viewRows||[]).forEach(function(r,i){
+    var ck=sel[r.s]?' checked':'';
+    h+='<tr class="irow" id="irow'+i+'" data-sym="'+esc(r.s)+'"><td class="c"><input type="checkbox" class="isel" data-sym="'+esc(r.s)+'"'+ck+'></td>'
+      +'<td><b>'+esc(r.name)+'</b><br><span class="isym">'+esc(r.s)+'</span></td>'
+      +'<td class="iex">'+(r.typ==='i'?'index':(r.typ==='e'?'fonds':'aandeel'))+'</td>'
+      +'<td class="iex">'+esc(iEx(r))+'</td>'
+      +'<td class="num">'+esc(iPrice(r))+(r.last_d?'<br><span class="isym">'+esc(String(r.last_d).slice(0,10))+'</span>':'')+'</td>'
+      +'<td class="num '+iCls(r.g1w)+'">'+iPct(r.g1w)+'</td>'
+      +'<td class="num '+iCls(r.g6m)+'">'+iPct(r.g6m)+'</td>'
+      +'<td class="num '+iCls(r.g1y)+'">'+iPct(r.g1y)+'</td>'
+      +'<td class="num '+iCls(r.g5y)+'">'+iPct(r.g5y)+'</td>'
+      +'<td class="num '+iCls(r.g20y)+'">'+iPct(r.g20y)+'</td>';
+    if(hasDD){
+      var cl=INTEL.ddOn[r.s];
+      var ddg=(cl&&cl.a>0&&isFinite(cl.a)&&r.last_a!=null&&isFinite(r.last_a)&&r.last_a>0)?((r.last_a/cl.a-1)*100):null;
+      h+='<td class="num">'+((cl&&cl.c!=null&&isFinite(cl.c))?esc((r.currency||'')+' '+cl.c.toFixed(2).replace('.',',')):'—')+'</td>'
+        +'<td class="num '+iCls(ddg)+'">'+iPct(ddg)+'</td>';
+    }
+    h+='<td><a class="iylink" href="https://finance.yahoo.com/quote/'+encodeURIComponent(r.s)+'" target="_blank" rel="noopener" title="Yahoo Finance-pagina">🔗</a></td></tr>';
+  });
+  if(!(INTEL.viewRows||[]).length)h='<tr><td colspan="13" class="inote">Geen effecten gevonden bij deze filters.</td></tr>';
+  if(INTEL.busy)h='<tr><td colspan="13" class="inote">⏳ Dagkoersen laden uit de database…</td></tr>'+h;
+  $('intelBody').innerHTML=h;
+}
+function drawIntelChart(){
+  if(INTEL.lvl!=='intel')return;
+  var cv=$('intelChart');if(!cv)return;
+  var W=Math.max(320,(cv.parentNode&&cv.parentNode.clientWidth)||900),H=380;
+  var dpr=1;try{dpr=window.devicePixelRatio||1}catch(e){dpr=1}
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  try{cv.style.width=W+'px';cv.style.height=H+'px'}catch(e){}
+  var ctx=null;try{ctx=cv.getContext('2d')}catch(e){ctx=null}
+  if(!ctx)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  var sel=intelSel();
+  var pts=(INTEL.viewRows||[]).filter(function(r){return sel[r.s]&&r.typ!=='i'&&r.g6m!=null&&isFinite(r.g6m)&&r.g1w!=null&&isFinite(r.g1w)});
+  var ix=intelIdxRows().filter(function(r){return r.g6m!=null&&isFinite(r.g6m)&&r.g1w!=null&&isFinite(r.g1w)});
+  INTEL.pts=[];
+  var lg=$('intelLegend');
+  if(!pts.length&&!ix.length){
+    ctx.fillStyle='#8b96a5';ctx.font='600 15px -apple-system,Segoe UI,sans-serif';ctx.textAlign='center';
+    ctx.fillText(INTEL.busy?'⏳ Groei-gegevens laden…':'Vink effecten aan in de tabel om ze hier te zien.',W/2,H/2);
+    if(lg)lg.innerHTML='';
+    return;
+  }
+  var allp=pts.concat(ix);
+  var xs=allp.map(function(r){return r.g6m}),ys=allp.map(function(r){return r.g1w});
+  var minx=Math.min.apply(null,xs),maxx=Math.max.apply(null,xs);
+  var miny=Math.min.apply(null,ys),maxy=Math.max.apply(null,ys);
+  var spx=(maxx-minx)||Math.max(1,Math.abs(maxx)*0.1)||1;
+  var spy=(maxy-miny)||Math.max(1,Math.abs(maxy)*0.1)||1;
+  var lox=minx-spx*0.08,hix=maxx+spx*0.08;
+  var loy=miny-spy*0.08,hiy=maxy+spy*0.08;
+  if(lox>0)lox=0;if(hix<0)hix=0;if(loy>0)loy=0;if(hiy<0)hiy=0;
+  var pad={l:58,r:20,t:20,b:44};
+  function X(v){return pad.l+((v-lox)/(hix-lox))*(W-pad.l-pad.r)}
+  function Y(v){return H-pad.b-((v-loy)/(hiy-loy))*(H-pad.t-pad.b)}
+  ctx.font='11px -apple-system,Segoe UI,sans-serif';
+  var i,v;
+  for(i=0;i<=4;i++){
+    v=lox+(hix-lox)*i/4;
+    ctx.strokeStyle='#e8edf3';ctx.beginPath();ctx.moveTo(X(v),pad.t);ctx.lineTo(X(v),H-pad.b);ctx.stroke();
+    ctx.fillStyle='#5b6b7f';ctx.textAlign='center';ctx.fillText(iPct0(v),X(v),H-pad.b+16);
+  }
+  for(i=0;i<=4;i++){
+    v=loy+(hiy-loy)*i/4;
+    ctx.strokeStyle='#e8edf3';ctx.beginPath();ctx.moveTo(pad.l,Y(v));ctx.lineTo(W-pad.r,Y(v));ctx.stroke();
+    ctx.fillStyle='#5b6b7f';ctx.textAlign='right';ctx.fillText(iPct0(v),pad.l-8,Y(v)+4);
+  }
+  ctx.setLineDash([5,4]);ctx.strokeStyle='#b9c4d0';
+  if(lox<0&&hix>0){ctx.beginPath();ctx.moveTo(X(0),pad.t);ctx.lineTo(X(0),H-pad.b);ctx.stroke()}
+  if(loy<0&&hiy>0){ctx.beginPath();ctx.moveTo(pad.l,Y(0));ctx.lineTo(W-pad.r,Y(0));ctx.stroke()}
+  ctx.setLineDash([]);
+  ctx.fillStyle='#5b6b7f';ctx.font='600 12px -apple-system,Segoe UI,sans-serif';
+  ctx.textAlign='left';ctx.fillText('groei 6 maanden →',pad.l+6,H-8);
+  ctx.textAlign='right';ctx.fillText('↑ groei 1 week',W-pad.r,pad.t-6);
+  pts.forEach(function(r){
+    var px=X(r.g6m),py=Y(r.g1w);
+    ctx.beginPath();ctx.arc(px,py,7.5,0,6.2832);
+    ctx.fillStyle=r.typ==='e'?'#d97706':'#2563eb';ctx.fill();
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();
+    INTEL.pts.push({px:px,py:py,r:r});
+  });
+  ix.forEach(function(r){
+    var px=X(r.g6m),py=Y(r.g1w);
+    ctx.beginPath();ctx.arc(px,py,7.5,0,6.2832);
+    ctx.fillStyle='#15803d';ctx.fill();
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();
+    INTEL.pts.push({px:px,py:py,r:r});
+  });
+  if(lg)lg.innerHTML='<span><span class="idot" style="background:#2563eb"></span>aandeel</span><span><span class="idot" style="background:#d97706"></span>ETF</span><span><span class="idot" style="background:#15803d"></span>beursindex</span><span>horizontaal: groei 6 maanden · verticaal: groei 1 week</span>';
+}
+function renderIntel(){
+  if(INTEL.lvl!=='intel')return;
+  INTEL.viewRows=intelFiltered();
+  renderIntelTable();
+  intelSyncAll();
+  drawIntelChart();
+  if(INTEL.rows.length&&!INTEL.fOptDone)intelFillFilterOptions();
+  var age=$('intelAge');
+  if(age)age.textContent=INTEL.rowsAt?('gegevens van '+iTime(INTEL.rowsAt)):'';
+  var st=$('intelStat');
+  if(st)st.textContent=INTEL.busy?'⏳ laden…':(INTEL.rows.length?(INTEL.rows.length+' effecten · 20 jaar dagkoersen · dagelijks bijgewerkt'):'nog geen gegevens');
+  var nn=$('intelNote');
+  if(nn)nn.textContent=INTEL.note||'';
+  var hasDD=!!(INTEL.dd&&INTEL.ddOn);
+  var t1=$('thDD'),t2=$('thDDg');
+  if(t1){t1.textContent='Koers op '+INTEL.dd;t1.style.display=hasDD?'':'none'}
+  if(t2){t2.textContent='Groei sinds '+INTEL.dd;t2.style.display=hasDD?'':'none'}
+}
+async function loadIntel(force){
+  if(INTEL.lvl!=='intel')return;
+  if(INTEL.busy)return;
+  if(!INTEL.sel&&INTEL.rows.length){INTEL.sel={};INTEL.rows.forEach(function(r){INTEL.sel[r.s]=1});intelSaveSel()}
+  if(!force&&INTEL.rows.length&&Date.now()-(INTEL.rowsAt||0)<30*60*1000){renderIntel();return}
+  INTEL.busy=true;INTEL.note='';renderIntel();
+  try{
+    var raw=[],off=0;
+    for(var g=0;g<8;g++){
+      var part=await sbGet('belegsim_growth','select=symbol,name,country,currency,exchange,indices,sector,typ,last_d,last_c,last_a,g1w,g6m,g1y,g5y,g20y&order=symbol.asc&limit=1000&offset='+off);
+      raw=raw.concat(part||[]);
+      if(!part||part.length<1000)break;
+      off+=part.length;
+    }
+    INTEL.rows=raw.map(function(r){return {s:r.symbol,name:r.name||r.symbol,country:r.country||'',currency:r.currency||'',exchange:r.exchange||'',indices:r.indices||[],sector:r.sector||'',typ:(r.typ==='i'||r.typ==='index')?'i':((r.typ==='e'||r.typ==='fund'||r.typ==='etf')?'e':'a'),last_d:r.last_d,last_c:r.last_c,last_a:r.last_a,g1w:r.g1w,g6m:r.g6m,g1y:r.g1y,g5y:r.g5y,g20y:r.g20y}});
+    INTEL.rowsAt=Date.now();
+    INTEL.byS={};INTEL.rows.forEach(function(r){INTEL.byS[r.s]=r});
+    if(!INTEL.sel){INTEL.sel={};INTEL.rows.forEach(function(r){INTEL.sel[r.s]=1});intelSaveSel()}
+    intelFillFilterOptions();
+    try{localStorage.setItem('belegsim.intel.cache9',JSON.stringify({rows:INTEL.rows,at:INTEL.rowsAt}))}catch(e){}
+  }catch(e){INTEL.note='Kon de gegevens niet laden: '+(e&&e.message?e.message:e)}
+  INTEL.busy=false;renderIntel();
+  if(INTEL.dd)loadCloseOn(INTEL.dd);
+}
+async function loadCloseOn(dd){
+  INTEL.dd=dd;
+  if(!dd){INTEL.ddOn=null;renderIntel();return}
+  INTEL.ddOn=null;renderIntel();
+  try{
+    var rows=await sbGet('rpc/belegsim_close_on','dd='+encodeURIComponent(dd));
+    var m={};(rows||[]).forEach(function(r){m[r.symbol]={c:Number(r.c),a:Number(r.a)}});
+    INTEL.ddOn=m;
+  }catch(e){INTEL.note='Kon de koersen op '+dd+' niet laden: '+(e&&e.message?e.message:e)}
+  renderIntel();
+}
+async function chatSend(){
+  var inp=$('chatQ');
+  var q=((inp&&inp.value)||'').trim();
+  if(!q||INTEL.chatBusy)return;
+  INTEL.chatBusy=true;
+  var out=$('chatOut'),wrap=$('chatChartWrap'),lg=$('chatLegend');
+  if(out)out.textContent='⏳ Intel denkt na over je vraag…';
+  if(wrap)wrap.style.display='none';
+  if(lg)lg.innerHTML='';
+  try{
+    var res=await relay('chat',{q:q});
+    if(res&&res.error==='chat_nog_niet_geactiveerd'){
+      if(out)out.textContent='De chat is nog niet geactiveerd: er is nog geen Mistral API-key gezet. Zodra die eenmalig in de database staat (belegsim_meta), werkt dit venster vanzelf.';
+    }else if(res&&res.error){
+      if(out)out.textContent='Er ging iets mis bij de vraag ('+res.error+'). Probeer het nog eens.';
+    }else if(res&&res.chat){
+      await chatRender(res.chat);
+    }else{
+      if(out)out.textContent='Onverwacht antwoord van de koersendienst.';
+    }
+  }catch(e){
+    if(out)out.textContent='Er ging iets mis: '+(e&&e.message?e.message:e);
+  }
+  INTEL.chatBusy=false;
+}
+function chatEnsureSelVisible(f){
+  var syms=Object.keys(intelSel());
+  if(!syms.length)return;
+  var hide=function(fn){return syms.some(function(s){var r=INTEL.byS[s];return r&&!fn(r)})};
+  var q=(f.q||'').toLowerCase();
+  if(q&&hide(function(r){return r.name.toLowerCase().indexOf(q)>=0||r.s.toLowerCase().indexOf(q)>=0}))f.q='';
+  if(f.type!=='alle'&&hide(function(r){return r.typ===f.type}))f.type='alle';
+  if(f.idx!=='alle'&&hide(function(r){return (r.indices||[]).indexOf(f.idx)>=0}))f.idx='alle';
+  if(f.land!=='alle'&&hide(function(r){return r.country===f.land}))f.land='alle';
+  if(f.g6!=null&&hide(function(r){return r.g6m!=null&&isFinite(r.g6m)&&r.g6m>=f.g6}))f.g6=null;
+  if(f.g1!=null&&hide(function(r){return r.g1w!=null&&isFinite(r.g1w)&&r.g1w>=f.g1}))f.g1=null;
+}
+function chatApplySelect(ch){
+  var f=INTEL.f;
+  var idxs={},lnd={},sorts={g6:1,g1:1,g1y:1,g5y:1,g20y:1,naam:1,koers:1};
+  INTEL.rows.forEach(function(r){(r.indices||[]).forEach(function(i){idxs[i]=1});if(r.country)lnd[r.country]=1});
+  f.q=String(ch.q||'');
+  f.type=(ch.soort==='a'||ch.soort==='e'||ch.soort==='i')?ch.soort:'alle';
+  f.idx=(ch.idx&&idxs[ch.idx])?String(ch.idx):'alle';
+  f.land=(ch.land&&lnd[ch.land])?String(ch.land):'alle';
+  f.g6=(ch.g6!=null&&isFinite(Number(ch.g6)))?Number(ch.g6):null;
+  f.g1=(ch.g1!=null&&isFinite(Number(ch.g1)))?Number(ch.g1):null;
+  f.sort=sorts[ch.sort]?String(ch.sort):'g6';
+  if(ch.alle){INTEL.sel={};INTEL.rows.forEach(function(r){INTEL.sel[r.s]=1})}
+  else if(Array.isArray(ch.symbols)&&ch.symbols.length){
+    var ns={},nn=0;
+    ch.symbols.forEach(function(s){if(INTEL.byS[s]){ns[s]=1;nn++}});
+    if(nn)INTEL.sel=ns;
+  }
+  chatEnsureSelVisible(f);
+  var e1=$('ifQ');if(e1)e1.value=f.q;
+  var e2=$('ifType');if(e2)e2.value=f.type;
+  var e3=$('ifIdx');if(e3)e3.value=f.idx;
+  var e4=$('ifLand');if(e4)e4.value=f.land;
+  var e5=$('ifG6');if(e5)e5.value=(f.g6!=null?f.g6:'');
+  var e6=$('ifG1');if(e6)e6.value=(f.g1!=null?f.g1:'');
+  var e7=$('ifSort');if(e7)e7.value=f.sort;
+  intelSaveSel();
+}
+async function chatRender(ch){
+  var out=$('chatOut'),wrap=$('chatChartWrap');
+  if(ch.type==='select'){
+    if(wrap)wrap.style.display='none';
+    chatApplySelect(ch);
+    var nSel=Object.keys(intelSel()).length;
+    if(out)out.innerHTML='<p style="margin:6px 0">'+esc(ch.answer||'Selectie bijgewerkt.')+'</p><p class="isym">'+esc(String(nSel))+' effecten geselecteerd · filters toegepast op de tabel</p>';
+    renderIntel();
+    return;
+  }
+  if(ch.type!=='chart'){
+    if(wrap)wrap.style.display='none';
+    if(out)out.innerHTML='<p style="margin:6px 0;white-space:pre-wrap">'+esc(ch.answer||'(geen antwoord)')+'</p>';
+    return;
+  }
+  var syms=(ch.symbols||[]).slice(0,8);
+  var from=String(ch.from||'2006-12-20').slice(0,10),to=String(ch.to||new Date().toISOString().slice(0,10)).slice(0,10);
+  var bekend=syms.filter(function(s){return INTEL.byS[s]});
+  var onbekend=syms.filter(function(s){return !INTEL.byS[s]});
+  var intro=esc(ch.title||'')+(ch.answer?' · '+esc(ch.answer):'');
+  if(onbekend.length)intro+=(intro?' · ':'')+'niet in universum: '+esc(onbekend.join(', '));
+  if(out)out.innerHTML='<p style="margin:6px 0">'+intro+'</p>';
+  if(!bekend.length){if(wrap)wrap.style.display='none';return}
+  var series=[];
+  for(var i=0;i<bekend.length;i++){
+    var rows=await chatSeries(bekend[i],from,to);
+    if(rows.length)series.push({s:bekend[i],rows:rows});
+  }
+  if(!series.length){if(out)out.innerHTML+='<p>Geen koersgegevens gevonden in deze periode.</p>';if(wrap)wrap.style.display='none';return}
+  chatDraw(series,ch.metric==='return');
+}
+async function chatSeries(sym,from,to){
+  var out=[],off=0;
+  for(var g=0;g<12;g++){
+    var rows=await sbGet('belegsim_prices','select=d,c,a&symbol=eq.'+encodeURIComponent(sym)+'&d=gte.'+from+'&d=lte.'+to+'&order=d.asc&limit=1000&offset='+off);
+    out=out.concat(rows||[]);
+    if(!rows||rows.length<1000)break;
+    off+=rows.length;
+  }
+  return out;
+}
+function chatDraw(series,isReturn){
+  var wrap=$('chatChartWrap'),cv=$('chatChart'),lg=$('chatLegend');
+  if(!wrap||!cv)return;
+  var W=Math.max(320,((cv.parentNode&&cv.parentNode.clientWidth)||900)),H=360;
+  var dpr=1;try{dpr=window.devicePixelRatio||1}catch(e){dpr=1}
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  try{cv.style.width=W+'px';cv.style.height=H+'px'}catch(e){}
+  var ctx=null;try{ctx=cv.getContext('2d')}catch(e){}
+  if(!ctx)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  var colors=['#2563eb','#d97706','#15803d','#7c3aed','#e11d48','#0d9488','#b45309','#475569'];
+  var t0=null,t1=null;
+  series.forEach(function(se){
+    var pts=se.rows.map(function(r){return {d:String(r.d).slice(0,10),y:(isReturn?Number(r.a):Number(r.c))}});
+    if(isReturn&&pts.length&&pts[0].y>0){var b=pts[0].y;pts=pts.map(function(p){return {d:p.d,y:100*p.y/b}})}
+    se.pts=pts;
+    pts.forEach(function(p){if(t0===null||p.d<t0)t0=p.d;if(t1===null||p.d>t1)t1=p.d});
+  });
+  if(t0===null){if(wrap)wrap.style.display='none';return}
+  var lo=Infinity,hi=-Infinity;
+  series.forEach(function(se){se.pts.forEach(function(p){if(isFinite(p.y)){if(p.y<lo)lo=p.y;if(p.y>hi)hi=p.y}})});
+  if(!isFinite(lo)){lo=0;hi=1}
+  if(hi<=lo)hi=lo+1;
+  var sp=(hi-lo)*0.06;lo-=sp;hi+=sp;
+  var pad={l:66,r:20,t:18,b:40};
+  function CX(d){var a=Date.parse(t0+'T00:00:00Z'),b=Date.parse(t1+'T00:00:00Z'),x=Date.parse(d+'T00:00:00Z');return pad.l+((x-a)/((b-a)||1))*(W-pad.l-pad.r)}
+  function CY(v){return H-pad.b-((v-lo)/((hi-lo)||1))*(H-pad.t-pad.b)}
+  ctx.font='11px -apple-system,Segoe UI,sans-serif';
+  var i,v;
+  for(i=0;i<=5;i++){
+    v=lo+(hi-lo)*i/5;
+    ctx.strokeStyle='#e8edf3';ctx.beginPath();ctx.moveTo(CX(t0),CY(v));ctx.lineTo(W-pad.r,CY(v));ctx.stroke();
+    ctx.fillStyle='#5b6b7f';ctx.textAlign='right';ctx.fillText(isReturn?String(Math.round(v)):v.toFixed(v<10?2:0).replace('.',','),pad.l-8,CY(v)+4);
+  }
+  var a0=Date.parse(t0+'T00:00:00Z'),a1=Date.parse(t1+'T00:00:00Z');
+  for(i=0;i<=4;i++){
+    var ds=new Date(a0+(a1-a0)*i/4).toISOString().slice(0,10);
+    ctx.strokeStyle='#e8edf3';ctx.beginPath();ctx.moveTo(CX(ds),pad.t);ctx.lineTo(CX(ds),H-pad.b);ctx.stroke();
+    ctx.fillStyle='#5b6b7f';ctx.textAlign='center';ctx.fillText(ds.slice(0,7),CX(ds),H-pad.b+16);
+  }
+  series.forEach(function(se,si){
+    ctx.strokeStyle=colors[si%colors.length];ctx.lineWidth=2;ctx.beginPath();
+    se.pts.forEach(function(p,i2){var px=CX(p.d),py=CY(p.y);if(i2===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)});
+    ctx.stroke();
+  });
+  if(wrap)wrap.style.display='';
+  if(lg)lg.innerHTML=series.map(function(se,si){return '<span><span class="idot" style="background:'+colors[si%colors.length]+'"></span>'+esc(se.s)+'</span>'}).join('')+'<span>'+(isReturn?'geïndiceerd (start=100, dividend-gecorrigeerd)':'slotkoers')+' · '+esc(t0)+' t/m '+esc(t1)+'</span>';
+}
+function intelSetLevel(l){
+  INTEL.lvl=l;
+  var a=$('lvlSim'),b=$('lvlIntel');
+  if(a)a.classList.toggle('active',l==='sim');
+  if(b)b.classList.toggle('active',l==='intel');
+  var st=$('simTabs'),sw=$('simWrap'),iw=$('intelWrap');
+  if(st)st.style.display=l==='sim'?'':'none';
+  if(sw)sw.style.display=l==='sim'?'':'none';
+  if(iw)iw.style.display=l==='intel'?'':'none';
+  if(l==='intel')loadIntel(false);
+  renderAll();
+}
+
+function intelRowFor(sym){
+  var idx=-1;(INTEL.viewRows||[]).forEach(function(r,i){if(r.s===sym)idx=i});
+  if(idx<0)return null;
+  return $('irow'+idx);
+}
+(function(){
+  var bb=$('intelBody');
+  if(bb){
+    bb.addEventListener('click',function(e){
+      var tg=e&&e.target;if(!tg)return;
+      var tag=(tg.tagName||'').toLowerCase();
+      if(tag==='a'||tag==='input')return;
+      var tr=tg.closest?tg.closest('tr.irow'):null;
+      if(!tr)return;
+      var inp=tr.querySelector?tr.querySelector('input.isel'):null;
+      if(!inp)return;
+      inp.checked=!inp.checked;
+      intelToggle(tr.getAttribute('data-sym'),inp.checked);
+    });
+    bb.addEventListener('change',function(e){
+      var tg=e&&e.target;if(!tg)return;
+      if(!tg.classList||!tg.classList.contains('isel'))return;
+      intelToggle(tg.getAttribute('data-sym'),tg.checked);
+    });
+  }
+  var al=$('intelAll');
+  if(al)al.addEventListener('change',function(){
+    var vis=INTEL.viewRows||[];var sel=intelSel();var on=al.checked;
+    vis.forEach(function(r){if(on)sel[r.s]=1;else delete sel[r.s]});
+    intelSaveSel();renderIntelTable();intelSyncAll();drawIntelChart();
+  });
+  var fb=$('intelFilterBtn');
+  if(fb)fb.addEventListener('click',function(){
+    var bx=$('intelFilterBox');if(!bx)return;
+    var open=bx.style.display==='none';
+    bx.style.display=open?'':'none';
+    fb.textContent='🔎 Filter';
+  });
+  ['ifQ','ifType','ifIdx','ifLand','ifG6','ifG1','ifSort'].forEach(function(id){
+    var el=$(id);if(!el)return;
+    var ev=(id==='ifQ')?'input':'change';
+    el.addEventListener(ev,function(){
+      INTEL.f.q=$('ifQ').value||'';
+      INTEL.f.type=$('ifType').value||'alle';
+      INTEL.f.idx=$('ifIdx').value||'alle';
+      INTEL.f.land=$('ifLand').value||'alle';
+      var g6=parseFloat($('ifG6').value);INTEL.f.g6=isFinite(g6)?g6:null;
+      var g1=parseFloat($('ifG1').value);INTEL.f.g1=isFinite(g1)?g1:null;
+      INTEL.f.sort=$('ifSort').value||'g6';
+      renderIntel();
+    });
+  });
+  var cl=$('ifClear');
+  if(cl)cl.addEventListener('click',function(){
+    $('ifQ').value='';$('ifType').value='alle';$('ifIdx').value='alle';$('ifLand').value='alle';$('ifG6').value='';$('ifG1').value='';$('ifSort').value='g6';
+    INTEL.f={q:'',type:'alle',idx:'alle',land:'alle',g6:null,g1:null,sort:'g6'};
+    renderIntel();
+  });
+  var rf=$('intelRefresh');
+  if(rf)rf.addEventListener('click',function(){loadIntel(true)});
+  var dte=$('ifDate');
+  if(dte)dte.addEventListener('change',function(){
+    var v=dte.value||'';
+    if(v)loadCloseOn(v);else{INTEL.dd='';INTEL.ddOn=null;renderIntel()}
+  });
+  var csend=$('chatSend');
+  if(csend)csend.addEventListener('click',function(){chatSend()});
+  var cin=$('chatQ');
+  if(cin)cin.addEventListener('keydown',function(e){if(e&&e.key==='Enter')chatSend()});
+  var cv=$('intelChart');
+  if(cv){
+    cv.addEventListener('mousemove',function(e){
+      var r=cv.getBoundingClientRect?cv.getBoundingClientRect():null;
+      if(!r)return;
+      var mx=e.clientX-r.left,my=e.clientY-r.top;
+      var best=null,bd=18*18;
+      INTEL.pts.forEach(function(p){var dx=p.px-mx,dy=p.py-my,d=dx*dx+dy*dy;if(d<bd){bd=d;best=p}});
+      var tip=$('intelTip');
+      if(!best){INTEL.hover=null;if(tip)tip.style.display='none';cv.style.cursor='default';return}
+      INTEL.hover=best;
+      var rr=best.r;
+      if(tip){
+        tip.innerHTML='<b>'+esc(rr.name)+'</b> <span class="isym">'+esc(rr.s)+'</span><br>'
+          +'slot: '+esc(iPrice(rr))+'<br>'
+          +'beurs: '+esc(iEx(rr))+'<br>'
+          +'1 week: '+iPct(rr.g1w)+' · 6 mnd: '+iPct(rr.g6m)+' · 1 jaar: '+iPct(rr.g1y)+' · 5 jaar: '+iPct(rr.g5y)+' · 20 jaar: '+iPct(rr.g20y);
+        tip.style.display='block';
+        var maxw=(cv.parentNode&&cv.parentNode.clientWidth)||900;
+        var tx=best.px+14;if(tx>maxw-200)tx=Math.max(4,best.px-210);
+        tip.style.left=tx+'px';tip.style.top=Math.max(4,best.py-46)+'px';
+      }
+      cv.style.cursor='pointer';
+    });
+    cv.addEventListener('mouseleave',function(){INTEL.hover=null;var tip=$('intelTip');if(tip)tip.style.display='none';cv.style.cursor='default'});
+    cv.addEventListener('click',function(){
+      var h=INTEL.hover;if(!h)return;
+      var el=intelRowFor(h.r.s);
+      if(el){
+        try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(err){try{el.scrollIntoView()}catch(e2){}}
+        el.classList.add('iflash');
+        try{setTimeout(function(){try{el.classList.remove('iflash')}catch(e){}},1600)}catch(err2){}
+      }
+    });
+  }
+  try{window.addEventListener('resize',function(){if(INTEL.lvl==='intel')drawIntelChart()})}catch(e){}
+})();
+
+/* ================= TABS ================= */
+function simSetView(v){
+  view=v;
+  ['subD','subI','subT'].forEach(function(id){
+    var el=$(id);if(el)el.classList.toggle('active',el.id==='sub'+(v==='degiro'?'D':(v==='ibkr'?'I':'T')));
+  });
+  renderAll();
+}
+$('lvlSim').addEventListener('click',function(){intelSetLevel('sim')});
+$('lvlIntel').addEventListener('click',function(){intelSetLevel('intel')});
+$('subD').addEventListener('click',function(){simSetView('degiro')});
+$('subI').addEventListener('click',function(){simSetView('ibkr')});
+$('subT').addEventListener('click',function(){simSetView('totaal')});
+
+
+/* ================= ACCOUNT / LOGIN ================= */
+var AUTH_ERRS={
+  'onjuist_email_of_wachtwoord':'Onjuist emailadres of wachtwoord.',
+  'lege_velden':'Vul je emailadres en wachtwoord in.',
+  'onjuist_emailadres':'Dit lijkt geen geldig emailadres; controleer het even.',
+  'bestaat_al':'Er bestaat al een account met dit emailadres. Log in met het wachtwoord uit je mail, of vraag via \u201cWachtwoord vergeten?\u201d een nieuw aan.',
+  'mail_mislukt':'Het account is aangemaakt, maar de mail met het wachtwoord kon niet verstuurd worden. Probeer het later opnieuw.',
+  'emaildienst_niet_geconfigureerd':'De emaildienst is op dit moment niet actief; probeer het later opnieuw.',
+  'sessie_ongeldig':'Je sessie is verlopen of ongeldig; log opnieuw in.'
+};
+function authErr(code){return AUTH_ERRS[code]||('Er ging iets mis: '+(code||'onbekende fout'))}
+function setCookie(name,val,days){try{document.cookie=name+'='+encodeURIComponent(val)+';max-age='+(days*86400)+';path=/;Secure;SameSite=Lax'}catch(e){}}
+function getCookie(name){
+  var parts=[];try{parts=document.cookie?document.cookie.split(';'):[]}catch(e){}
+  for(var i=0;i<parts.length;i++){var p=parts[i],eq=p.indexOf('=');if(eq<0)continue;if(p.slice(0,eq).replace(/^\s+|\s+$/g,'')===name)return decodeURIComponent(p.slice(eq+1))}
+  return null;
+}
+function delCookie(name){try{document.cookie=name+'=;max-age=0;path=/;Secure;SameSite=Lax'}catch(e){}}
+function showLogin(mode){
+  $('loginForm').style.display=(mode==='login')?'':'none';
+  $('regForm').style.display=(mode==='reg')?'':'none';
+  $('forgotForm').style.display=(mode==='forgot')?'':'none';
+  $('loginLinks').style.display=(mode==='login')?'':'none';
+  $('backLinks').style.display=(mode==='login')?'none':'';
+  setMsg('loginMsg','','');
+  if(mode==='login')$('loginSub').textContent='Log in met je emailadres en wachtwoord.';
+  if(mode==='reg')$('loginSub').textContent='Nieuw account: vul je emailadres in en wij mailen je een wachtwoord.';
+  if(mode==='forgot')$('loginSub').textContent='Wachtwoord vergeten? Vul je emailadres in voor een nieuw wachtwoord.';
+}
+function enterApp(s){
+  USER={uid:s.uid,email:s.email};
+  SCEN_LOCAL='belegsim.scenario.'+s.uid;
+  if(s.token)AUTH_TOKEN=s.token;
+  $('loginWrap').style.display='none';
+  var chip=$('userChip');if(chip){chip.textContent='👤 '+s.email;chip.style.display=''}
+  var lb=$('logoutBtn');if(lb)lb.style.display='';
+  bootApp();
+}
+async function startAuth(){
+  var tok=getCookie('belegsim_sess');
+  if(tok){
+    AUTH_TOKEN=tok;
+    try{
+      var j=await urelay('session',{});
+      if(j&&j.ok){enterApp(j);return}
+    }catch(e){}
+    AUTH_TOKEN=null;delCookie('belegsim_sess');
+  }
+  $('loginWrap').style.display='flex';
+  try{$('loginEmail').focus()}catch(e){}
+}
+$('loginBtn').addEventListener('click',async function(){
+  var btn=this;btn.disabled=true;
+  try{
+    var j=await urelay('login',{email:$('loginEmail').value,password:$('loginPass').value});
+    setCookie('belegsim_sess',j.token,365);
+    $('loginPass').value='';
+    enterApp(j);
+  }catch(e){setMsg('loginMsg','err',authErr(e.message))}
+  btn.disabled=false;
+});
+$('toReg').addEventListener('click',function(){showLogin('reg');try{$('regEmail').focus()}catch(e){}});
+$('toForgot').addEventListener('click',function(){showLogin('forgot');try{$('forgotEmail').focus()}catch(e){}});
+$('toLogin').addEventListener('click',function(){showLogin('login');try{$('loginEmail').focus()}catch(e){}});
+$('regBtn').addEventListener('click',async function(){
+  var btn=this;btn.disabled=true;
+  try{
+    await urelay('register',{email:$('regEmail').value});
+    setMsg('loginMsg','ok','Account aangemaakt! Er is een mail met je wachtwoord onderweg naar dit adres. Kom hier terug en log in.');
+  }catch(e){setMsg('loginMsg','err',authErr(e.message))}
+  btn.disabled=false;
+});
+$('forgotBtn').addEventListener('click',async function(){
+  var btn=this;btn.disabled=true;
+  try{
+    await urelay('forgot',{email:$('forgotEmail').value});
+    setMsg('loginMsg','ok','Aanvraag ontvangen. Is dit adres bij ons bekend, dan is er een mail met een nieuw wachtwoord onderweg.');
+  }catch(e){setMsg('loginMsg','err',authErr(e.message))}
+  btn.disabled=false;
+});
+$('logoutBtn').addEventListener('click',async function(){
+  try{await urelay('logout',{})}catch(e){}
+  delCookie('belegsim_sess');
+  try{location.reload()}catch(e){$('loginWrap').style.display='flex'}
+});
+$('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter')$('loginBtn').click()});
+$('regEmail').addEventListener('keydown',function(e){if(e.key==='Enter')$('regBtn').click()});
+$('forgotEmail').addEventListener('keydown',function(e){if(e.key==='Enter')$('forgotBtn').click()});
+
+/* ================= INIT ================= */
+async function bootApp(){
+try{document.body.insertAdjacentHTML('afterbegin','<div class="msg info" id="bootMsg" style="margin:14px">⏳ Script gestart; verbinden met database…</div>')}catch(e){}
+  try{
+    await loadScenarios();
+    scenarioId=pickScenario();
+    if(!scenarioId&&scenarios.length){scenarioId=scenarios[0].id}
+    if(!scenarioId){
+      var r=await sbInsert('belegsim_scenarios',[{name:'Scenario 1'}]);
+      await loadScenarios();scenarioId=r[0].id;
+    }
+    try{localStorage.setItem(SCEN_LOCAL,scenarioId)}catch(e){}
+    await loadEvents();
+    await loadHistory();
+    intelInitSel();
+    intelCacheLoad();
+    await accrueInterest();
+    var bm=$('bootMsg');if(bm)bm.textContent='⏳ Data geladen; overzicht opbouwen…';
+    await refreshQuotes(true);
+    await maybeSnapshot(false);
+    renderAll();
+    var bmr=$('bootMsg');if(bmr)bmr.remove();
+    try{var vb=document.createElement('span');vb.className='badge';vb.style.cssText='background:#ecfdf5;color:#065f46';vb.textContent='✓ verbonden';var hd=document.querySelector('header.top');if(hd)hd.appendChild(vb)}catch(e2){}
+  }catch(e){
+    var bme=$('bootMsg');if(bme)bme.remove();
+    document.body.insertAdjacentHTML('afterbegin','<div class="msg err" style="margin:14px">Kon de database niet bereiken: '+esc(e.message)+'. Ververs de pagina of probeer het later opnieuw.</div>');
+    if(scenarioId)renderAll();
+  }
+  setInterval(function(){if(document.visibilityState==='visible')refreshQuotes(false)},60000);
+  setInterval(function(){if(document.visibilityState==='visible')refreshQuotes(true)},30*60*1000);
+  setInterval(function(){if(document.visibilityState==='visible')maybeSnapshot(false)},10*60*1000);
+}
+startAuth();
+})();
+</script>
+</body>
+</html>
