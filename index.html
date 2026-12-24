@@ -208,7 +208,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 7.3 · do 24 dec 2026</span>
+  <span class="chip" id="verChip">versie 7.4 · do 24 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
   <span id="userChip" style="display:none"></span>
   <button class="btn ghost" id="logoutBtn" style="display:none">Uitloggen</button>
@@ -370,7 +370,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
     <div class="ilegend" id="intelLegend"></div>
   </div>
   <div class="card" id="chatCard">
-    <h2>🤖 Vraag aan Intel <span class="hint">conversatiemodus: Intel onthoudt dit gesprek · uitsluitend vragen over de beleggingsmarkt · antwoord als tekst of als grafiek</span></h2>
+    <h2>🤖 Vraag aan Intel <span class="hint">conversatiemodus: Intel onthoudt dit gesprek · vragen over de beleggingsmarkt én je eigen portefeuille en transacties · antwoord als tekst of als grafiek</span></h2>
     <div class="row">
       <div class="fld" style="flex:1;min-width:240px"><label for="chatQ">Jouw vraag</label><input type="text" id="chatQ" placeholder="bijv. Toon de S&amp;P 500 en de AEX sinds 2010, of: welke aandelen groeiden het hardst in 5 jaar?" autocomplete="off"></div>
       <button class="btn primary" id="chatSend">Vraag stellen</button>
@@ -384,7 +384,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <footer>
-  <span class="chip">versie 7.3 · do 24 dec 2026</span><br>
+  <span class="chip">versie 7.4 · do 24 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -394,7 +394,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
       <tr><td><b>Beide</b></td><td>Storten is gratis en direct beschikbaar. Dividenden worden op de ex-dividenddatum bijgeschreven: eerst 15% dividendbelasting (vereenvoudigde bronbelasting, aparte teller), daarna valutakosten; de rest komt netto in de wacht. Dividendbelasting wordt in werkelijkheid per fonds bepaald (NL/VS 15%, Ierse ETF's 0%); hier is gekozen voor één vast tarief. Koersen van fondsen zonder beursnotering kunnen ontbreken.</td></tr>
       <tr><td><b>Scenario's</b></td><td>Elk scenario is een volledig gescheiden administratie (stortingen, posities, transacties, grafiek). Wanneer je een nieuw scenario aanmaakt, begin je met een lege portefeuille; je kunt altijd heen en weer wisselen. De 6-uurlijkse server-snapshot werkt alle scenario's bij.</td></tr>
       <tr><td><b>Accounts</b></td><td>Elke speler heeft een eigen account met eigen scenario's, portefeuilles en transacties; je kunt niet in andermans omgeving kijken of wijzigen. Nieuw account: vul je emailadres in en kies zelf een wachtwoord (minimaal 6 tekens); je bent daarna direct ingelogd. Wachtwoord kwijt? Vraag de beheerder (Jeroen) om een reset. Na het inloggen blijft een cookie een jaar geldig, zodat je normaal niet opnieuw hoeft in te loggen.</td></tr>
-      <tr><td><b>Intel</b></td><td>De Intel-tab bevat de hoofdfondsen van AEX, AMX, BEL 20, CAC 40, FTSE 100, FTSE 250 en de volledige S&P 500 (samen ca. 970 effecten), plus vijf beursindexen (AEX, DAX, S&P 500, Nasdaq, Dow Jones). De database bewaart per effect de dagelijkse slotkoers tot 20 jaar terug (bron: Yahoo Finance; ook split- en dividendgecorrigeerde koersen, zodat groeipercentages en later Data Science-onderzoek kloppen). De geschiedenis is één keer binnengehaald en wordt daarna elke ochtend automatisch aangevuld. Met "Tijdreis naar" kies je een datum en zie je de koers op die dag plus de groei sindsdien. De spreidingsgrafiek zet de 6-maandsgroei af tegen de weekgroei; beursindexen staan altijd als groene stippen. Via "Vraag aan Intel" voer je een gesprek in gewone taal: Intel onthoudt de eerdere vragen en antwoorden van dit gesprek (knop "Nieuw gesprek" om opnieuw te beginnen) en het antwoord verschijnt als tekst of als grafiek. Intel beantwoordt uitsluitend vragen over de beleggingsmarkt; andere vragen krijgen een waarschuwing. Per gebruiker geldt een dagelijkse limiet aan chat-tokens (in te stellen door de beheerder). Intel valt buiten de scenario's: het gaat om algemene marktgegevens, niet om jouw portefeuille, en om oefenen met monopoliegeld, niet om beleggingsadvies.</td></tr>
+      <tr><td><b>Intel</b></td><td>De Intel-tab bevat de hoofdfondsen van AEX, AMX, BEL 20, CAC 40, FTSE 100, FTSE 250 en de volledige S&P 500 (samen ca. 970 effecten), plus vijf beursindexen (AEX, DAX, S&P 500, Nasdaq, Dow Jones). De database bewaart per effect de dagelijkse slotkoers tot 20 jaar terug (bron: Yahoo Finance; ook split- en dividendgecorrigeerde koersen, zodat groeipercentages en later Data Science-onderzoek kloppen). De geschiedenis is één keer binnengehaald en wordt daarna elke ochtend automatisch aangevuld. Met "Tijdreis naar" kies je een datum en zie je de koers op die dag plus de groei sindsdien. De spreidingsgrafiek zet de 6-maandsgroei af tegen de weekgroei; beursindexen staan altijd als groene stippen. Via "Vraag aan Intel" voer je een gesprek in gewone taal: Intel onthoudt de eerdere vragen en antwoorden van dit gesprek (knop "Nieuw gesprek" om opnieuw te beginnen) en het antwoord verschijnt als tekst of als grafiek. Intel beantwoordt uitsluitend vragen over de beleggingsmarkt en over je eigen beleggings-simulatie (portefeuille, transacties, scenario's); andere vragen krijgen een waarschuwing. Per gebruiker geldt een dagelijkse limiet aan chat-tokens (in te stellen door de beheerder). De Intel-tab zelf staat buiten de scenario's (marktgegevens voor iedereen gelijk), maar de chat kent wél jouw eigen portefeuilles, transacties en scenario's en kan daar vragen over beantwoorden; alleen jij ziet die gegevens. Het blijft oefenen met monopoliegeld, geen beleggingsadvies.</td></tr>
     </table>
   </details>
 </footer>
