@@ -163,18 +163,17 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
     <p class="sub" id="loginSub">Log in met je emailadres en wachtwoord.</p>
     <div id="loginForm">
       <div class="fld"><label for="loginEmail">Emailadres</label><input type="email" id="loginEmail" autocomplete="username" placeholder="naam@voorbeeld.nl"></div>
-      <div class="fld"><label for="loginPass">Wachtwoord</label><input type="password" id="loginPass" autocomplete="current-password" placeholder="wachtwoord uit je mail"></div>
+      <div class="fld"><label for="loginPass">Wachtwoord</label><input type="password" id="loginPass" autocomplete="current-password" placeholder="je wachtwoord"></div>
       <button class="btn primary" id="loginBtn" style="width:100%">Inloggen</button>
     </div>
     <div id="regForm" style="display:none">
       <div class="fld"><label for="regEmail">Emailadres</label><input type="email" id="regEmail" autocomplete="email" placeholder="naam@voorbeeld.nl"></div>
+      <div class="fld"><label for="regPass">Kies een wachtwoord</label><input type="password" id="regPass" autocomplete="new-password" placeholder="minimaal 6 tekens"></div>
       <button class="btn primary" id="regBtn" style="width:100%">Account aanmaken</button>
-      <div class="inote" style="font-size:.8rem;color:var(--mut);margin-top:10px">Je krijgt binnen enkele minuten een mail met een zelfverzonnen wachtwoord (max. 8 tekens) op dit adres. Kom daarna hier terug om in te loggen.</div>
+      <div class="inote" style="font-size:.8rem;color:var(--mut);margin-top:10px">Je kiest zelf je wachtwoord (minimaal 6 tekens) en bent daarna direct ingelogd; er is geen mail nodig.</div>
     </div>
     <div id="forgotForm" style="display:none">
-      <div class="fld"><label for="forgotEmail">Emailadres</label><input type="email" id="forgotEmail" autocomplete="email" placeholder="naam@voorbeeld.nl"></div>
-      <button class="btn primary" id="forgotBtn" style="width:100%">Nieuw wachtwoord aanvragen</button>
-      <div class="inote" style="font-size:.8rem;color:var(--mut);margin-top:10px">Is dit adres bij ons bekend, dan krijg je een nieuw wachtwoord per mail; het oude werkt daarna niet meer. Is het adres niet bekend, dan gebeurt er niets.</div>
+      <div class="inote" style="font-size:.9rem;color:var(--mut);margin-top:10px">Wachtwoord kwijt? De beheerder (Jeroen) stelt je wachtwoord opnieuw in; stuur hem een bericht met je emailadres.</div>
     </div>
     <div class="links" id="loginLinks">
       <button id="toReg">Nieuw account</button>
@@ -192,7 +191,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 7.0 · do 24 dec 2026</span>
+  <span class="chip" id="verChip">versie 7.1 · do 24 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
   <span id="userChip" style="display:none"></span>
   <button class="btn ghost" id="logoutBtn" style="display:none">Uitloggen</button>
@@ -366,7 +365,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <footer>
-  <span class="chip">versie 7.0 · do 24 dec 2026</span><br>
+  <span class="chip">versie 7.1 · do 24 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -375,7 +374,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
       <tr><td><b>IBKR</b></td><td>Tiered-commissie: 0,05% per order, min. €1,25, max. €29, plus geschatte beurskosten per beurs (bijv. €0,15 Xetra, €1,30 Euronext). Valuta-omrekening (automatisch) 0,03%. Rente 2,0% per jaar over het deel van de wacht boven €10.000. Fracties toegestaan.</td></tr>
       <tr><td><b>Beide</b></td><td>Storten is gratis en direct beschikbaar. Dividenden worden op de ex-dividenddatum bijgeschreven: eerst 15% dividendbelasting (vereenvoudigde bronbelasting, aparte teller), daarna valutakosten; de rest komt netto in de wacht. Dividendbelasting wordt in werkelijkheid per fonds bepaald (NL/VS 15%, Ierse ETF's 0%); hier is gekozen voor één vast tarief. Koersen van fondsen zonder beursnotering kunnen ontbreken.</td></tr>
       <tr><td><b>Scenario's</b></td><td>Elk scenario is een volledig gescheiden administratie (stortingen, posities, transacties, grafiek). Wanneer je een nieuw scenario aanmaakt, begin je met een lege portefeuille; je kunt altijd heen en weer wisselen. De 6-uurlijkse server-snapshot werkt alle scenario's bij.</td></tr>
-      <tr><td><b>Accounts</b></td><td>Elke speler heeft een eigen account met eigen scenario's, portefeuilles en transacties; je kunt niet in andermans omgeving kijken of wijzigen. Nieuw account: vul je emailadres in bij &ldquo;Nieuw account&rdquo; en je krijgt een zelfverzonnen wachtwoord (max. 8 tekens) gemaild. Wachtwoord kwijt? Vraag via &ldquo;Wachtwoord vergeten?&rdquo; een nieuw aan op het adres dat bij ons bekend is. Na het inloggen blijft een cookie een jaar geldig, zodat je normaal niet opnieuw hoeft in te loggen.</td></tr>
+      <tr><td><b>Accounts</b></td><td>Elke speler heeft een eigen account met eigen scenario's, portefeuilles en transacties; je kunt niet in andermans omgeving kijken of wijzigen. Nieuw account: vul je emailadres in en kies zelf een wachtwoord (minimaal 6 tekens); je bent daarna direct ingelogd. Wachtwoord kwijt? Vraag de beheerder (Jeroen) om een reset. Na het inloggen blijft een cookie een jaar geldig, zodat je normaal niet opnieuw hoeft in te loggen.</td></tr>
       <tr><td><b>Intel</b></td><td>De Intel-tab bevat de hoofdfondsen van AEX, AMX, BEL 20, CAC 40, FTSE 100, FTSE 250 en de volledige S&P 500 (samen ca. 970 effecten), plus vijf beursindexen (AEX, DAX, S&P 500, Nasdaq, Dow Jones). De database bewaart per effect de dagelijkse slotkoers tot 20 jaar terug (bron: Yahoo Finance; ook split- en dividendgecorrigeerde koersen, zodat groeipercentages en later Data Science-onderzoek kloppen). De geschiedenis is één keer binnengehaald en wordt daarna elke ochtend automatisch aangevuld. Met "Tijdreis naar" kies je een datum en zie je de koers op die dag plus de groei sindsdien. De spreidingsgrafiek zet de 6-maandsgroei af tegen de weekgroei; beursindexen staan altijd als groene stippen. Via "Vraag aan Intel" stel je vragen in gewone taal; het antwoord verschijnt als tekst of als grafiek. Intel valt buiten de scenario's: het gaat om algemene marktgegevens, niet om jouw portefeuille, en om oefenen met monopoliegeld, niet om beleggingsadvies.</td></tr>
     </table>
   </details>
@@ -1936,7 +1935,9 @@ var AUTH_ERRS={
   'onjuist_email_of_wachtwoord':'Onjuist emailadres of wachtwoord.',
   'lege_velden':'Vul je emailadres en wachtwoord in.',
   'onjuist_emailadres':'Dit lijkt geen geldig emailadres; controleer het even.',
-  'bestaat_al':'Er bestaat al een account met dit emailadres. Log in met het wachtwoord uit je mail, of vraag via \u201cWachtwoord vergeten?\u201d een nieuw aan.',
+  'zwak_wachtwoord':'Je wachtwoord moet minimaal 6 tekens zijn.',
+  'bestaat_al':'Er bestaat al een account met dit emailadres. Log in met je wachtwoord, of vraag de beheerder om een reset.',
+  'reset_via_beheerder':'Wachtwoord vergeten? Vraag de beheerder (Jeroen) om je wachtwoord opnieuw in te stellen.',
   'mail_mislukt':'Het account is aangemaakt, maar de mail met het wachtwoord kon niet verstuurd worden. Probeer het later opnieuw.',
   'emaildienst_niet_geconfigureerd':'De emaildienst is op dit moment niet actief; probeer het later opnieuw.',
   'sessie_ongeldig':'Je sessie is verlopen of ongeldig; log opnieuw in.'
@@ -1957,8 +1958,8 @@ function showLogin(mode){
   $('backLinks').style.display=(mode==='login')?'none':'';
   setMsg('loginMsg','','');
   if(mode==='login')$('loginSub').textContent='Log in met je emailadres en wachtwoord.';
-  if(mode==='reg')$('loginSub').textContent='Nieuw account: vul je emailadres in en wij mailen je een wachtwoord.';
-  if(mode==='forgot')$('loginSub').textContent='Wachtwoord vergeten? Vul je emailadres in voor een nieuw wachtwoord.';
+  if(mode==='reg')$('loginSub').textContent='Nieuw account: vul je emailadres in en kies zelf een wachtwoord.';
+  if(mode==='forgot')$('loginSub').textContent='Wachtwoord kwijt? Zie hieronder.';
 }
 function enterApp(s){
   USER={uid:s.uid,email:s.email};
@@ -1993,21 +1994,15 @@ $('loginBtn').addEventListener('click',async function(){
   btn.disabled=false;
 });
 $('toReg').addEventListener('click',function(){showLogin('reg');try{$('regEmail').focus()}catch(e){}});
-$('toForgot').addEventListener('click',function(){showLogin('forgot');try{$('forgotEmail').focus()}catch(e){}});
+$('toForgot').addEventListener('click',function(){showLogin('forgot')});
 $('toLogin').addEventListener('click',function(){showLogin('login');try{$('loginEmail').focus()}catch(e){}});
 $('regBtn').addEventListener('click',async function(){
   var btn=this;btn.disabled=true;
   try{
-    await urelay('register',{email:$('regEmail').value});
-    setMsg('loginMsg','ok','Account aangemaakt! Er is een mail met je wachtwoord onderweg naar dit adres. Kom hier terug en log in.');
-  }catch(e){setMsg('loginMsg','err',authErr(e.message))}
-  btn.disabled=false;
-});
-$('forgotBtn').addEventListener('click',async function(){
-  var btn=this;btn.disabled=true;
-  try{
-    await urelay('forgot',{email:$('forgotEmail').value});
-    setMsg('loginMsg','ok','Aanvraag ontvangen. Is dit adres bij ons bekend, dan is er een mail met een nieuw wachtwoord onderweg.');
+    var j=await urelay('register',{email:$('regEmail').value,password:$('regPass').value});
+    setCookie('belegsim_sess',j.token,365);
+    $('regPass').value='';
+    enterApp(j);
   }catch(e){setMsg('loginMsg','err',authErr(e.message))}
   btn.disabled=false;
 });
@@ -2018,7 +2013,7 @@ $('logoutBtn').addEventListener('click',async function(){
 });
 $('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter')$('loginBtn').click()});
 $('regEmail').addEventListener('keydown',function(e){if(e.key==='Enter')$('regBtn').click()});
-$('forgotEmail').addEventListener('keydown',function(e){if(e.key==='Enter')$('forgotBtn').click()});
+$('regPass').addEventListener('keydown',function(e){if(e.key==='Enter')$('regBtn').click()});
 
 /* ================= INIT ================= */
 async function bootApp(){
