@@ -51,6 +51,10 @@ button.ghost{background:#eef2f7;color:#334155} button.ghost:hover{background:#e2
 button.danger{background:var(--ibkr);color:#fff} button.danger:not(:disabled):hover{background:#8f141a}
 .msg{border-radius:10px;padding:10px 12px;font-size:.92rem;margin-top:10px}
 .msg.ok{background:#ecfdf5;color:#065f46} .msg.err{background:#fef2f2;color:#991b1b} .msg.info{background:#eff6ff;color:#1e40af}
+.pctrow{display:flex;gap:6px;margin-top:6px}
+.pctbtn{flex:1;font:inherit;font-size:.85rem;font-weight:650;border:1px solid var(--line);border-radius:8px;padding:5px 0;cursor:pointer;background:#fff;color:var(--mut);transition:.15s}
+.pctbtn:hover{background:#f1f5f9;color:var(--ink)}
+.pctbtn.active{background:var(--ok);border-color:var(--ok);color:#fff}
 .zoekwrap{position:relative}
 .zoekres{position:absolute;z-index:30;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.14);max-height:300px;overflow:auto;display:none}
 .zoekres .it{padding:10px 12px;cursor:pointer;border-bottom:1px solid #f1f5f9}
@@ -208,7 +212,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 7.4 · do 24 dec 2026</span>
+  <span class="chip" id="verChip">versie 7.5 · di 29 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
   <span id="userChip" style="display:none"></span>
   <button class="btn ghost" id="logoutBtn" style="display:none">Uitloggen</button>
@@ -319,6 +323,11 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
     <div class="fld">
       <label for="vAantal">Aantal</label>
       <input type="number" id="vAantal" min="0" step="1" placeholder="0">
+      <div class="pctrow">
+        <button type="button" class="pctbtn" id="vP25">25%</button>
+        <button type="button" class="pctbtn" id="vP50">50%</button>
+        <button type="button" class="pctbtn" id="vP100">100%</button>
+      </div>
     </div>
     <div class="fld"><label>&nbsp;</label><div class="koers" id="vPrijs">—</div></div>
     <button class="btn danger" id="vDoe">Verkopen</button>
@@ -384,7 +393,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <footer>
-  <span class="chip">versie 7.4 · do 24 dec 2026</span><br>
+  <span class="chip">versie 7.5 · di 29 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -1029,7 +1038,7 @@ async function switchScenario(id){
   scenarioId=id;
   try{localStorage.setItem(SCEN_LOCAL,id)}catch(e){}
   buySel=null;$('kZoek').value='';$('kAantal').value='';$('kPrijs').textContent='—';
-  $('vAantal').value='';$('vEffect').value='';
+  $('vAantal').value='';$('vEffect').value='';vPctClear();
   await loadEvents();
   await loadHistory();
   renderAll();
@@ -1209,10 +1218,26 @@ $('kDoe').addEventListener('click',async function(){
 });
 
 /* ================= VERKOPEN ================= */
-$('vEffect').addEventListener('change',function(){renderSellPreview();renderPrices()});
-$('vAantal').addEventListener('input',renderSellPreview);
+$('vEffect').addEventListener('change',function(){vPctClear();renderSellPreview();renderPrices()});
+function vPctClear(){['vP25','vP50','vP100'].forEach(function(id){var b=$(id);if(b)b.classList.remove('active')})}
+function vPct(p,btn){
+  var st=activeState(),sym=$('vEffect').value;
+  var h=st.holdings.filter(function(x){return x.symbol===sym})[0];
+  if(!h){vPctClear();setMsg('vPreview','err','Kies eerst een effect uit je bezit.');return}
+  var q=r6(h.qty*p);
+  if(!CH[view].fractional)q=Math.floor(q+1e-9);
+  if(!(q>0)){vPctClear();setMsg('vPreview','err',(p===1?'100%':(p*100)+'%')+' van '+fmtN(h.qty)+' is te klein om te verkopen op dit kanaal.');return}
+  $('vAantal').value=q;
+  vPctClear();
+  if(btn)btn.classList.add('active');
+  renderSellPreview();
+}
+$('vP25').addEventListener('click',function(){vPct(0.25,this)});
+$('vP50').addEventListener('click',function(){vPct(0.5,this)});
+$('vP100').addEventListener('click',function(){vPct(1,this)});
+$('vAantal').addEventListener('input',function(){vPctClear();renderSellPreview()});
 $('vReset').addEventListener('click',function(){
-  $('vAantal').value='';$('vEffect').value='';renderSellPreview();
+  $('vAantal').value='';$('vEffect').value='';vPctClear();renderSellPreview();
 });
 $('vDoe').addEventListener('click',async function(){
   if(view==='totaal')return;
