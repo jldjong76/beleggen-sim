@@ -212,7 +212,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 7.5 · di 29 dec 2026</span>
+  <span class="chip" id="verChip">versie 7.6 · wo 30 dec 2026</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
   <span id="userChip" style="display:none"></span>
   <button class="btn ghost" id="logoutBtn" style="display:none">Uitloggen</button>
@@ -255,11 +255,11 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <div class="stats" id="stats"></div>
 
 <div class="card" id="stortcard">
-  <h2>💶 Geld storten <span class="hint">direct beschikbaar in de wacht</span></h2>
+  <h2>💶 Geld storten of opnemen <span class="hint">direct beschikbaar in de wacht</span></h2>
   <div class="row">
     <div class="fld" style="flex:1;min-width:180px">
-      <label for="stortBedrag">Bedrag (€)</label>
-      <input type="number" id="stortBedrag" min="1" step="0.01" placeholder="bijv. 500">
+      <label for="stortBedrag">Bedrag (€) <span class="hint">negatief = opnemen uit de wacht</span></label>
+      <input type="number" id="stortBedrag" step="0.01" placeholder="bijv. 500 of -250">
     </div>
     <button class="btn primary" id="stortBtn">Storten</button>
   </div>
@@ -393,7 +393,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <footer>
-  <span class="chip">versie 7.5 · di 29 dec 2026</span><br>
+  <span class="chip">versie 7.6 · wo 30 dec 2026</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -856,7 +856,7 @@ function renderTransactions(){
     var koers=(e.price!=null&&num(e.price)>0)?fmtC(num(e.price),e.currency||'EUR'):'—';
     rows+='<tr>'+
       '<td data-l="Datum"><span class="nm">'+fmtT(Date.parse(e.ts))+'</span></td>'+
-      '<td data-l="Type">'+(KINDLBL[e.kind]||esc(e.kind))+'</td>'+
+      '<td data-l="Type">'+((e.kind==='deposit'&&bedrag<0)?'🏧 Opname':(KINDLBL[e.kind]||esc(e.kind)))+'</td>'+
       '<td data-l="Effect">'+(e.symbol?'<span class="sym">'+esc(e.symbol)+'</span><div class="nm">'+esc((e.name||'').slice(0,40))+'</div>':'<span class="nm">'+esc(e.name||'')+'</span>')+'</td>'+
       '<td data-l="Aantal">'+(e.qty!=null?fmtN(num(e.qty)):'—')+'</td>'+
       '<td data-l="Koers">'+koers+'</td>'+
@@ -1270,19 +1270,25 @@ $('vDoe').addEventListener('click',async function(){
 $('stortBtn').addEventListener('click',async function(){
   if(view==='totaal'||!CH[view]){setMsg('stortMsg','err','Kies eerst een kanaal (DEGIRO of IBKR): op het tabblad Totaal kun je niet storten.');return}
   var bedrag=num($('stortBedrag').value);
-  if(!(bedrag>0)){setMsg('stortMsg','err','Vul een bedrag in (meer dan €0).');return}
+  if(!(bedrag>0)&&!(bedrag<0)){setMsg('stortMsg','err','Vul een bedrag in (niet €0).');return}
   if(bedrag>10000000){setMsg('stortMsg','err','Dat is wel erg gul: max. €10.000.000 per storting.');return}
+  if(bedrag<0){
+    var stx=activeState();
+    if(-bedrag>stx.wacht+1e-9){setMsg('stortMsg','err','Te veel: er staat maar '+fmtE(stx.wacht)+' in de wacht (onderweg geld telt niet mee).');return}
+  }
   var now=new Date();
-  var ev={channel:view,kind:'deposit',symbol:null,name:'Storting',qty:null,price:null,currency:'EUR',fx_rate:1,amount_eur:r2(bedrag),fee_eur:0,tax_eur:0,fee_breakdown:null,meta:{settleAt:now.toISOString(),bruto:r2(bedrag)},scenario:scenarioId};
+  var isOpname=bedrag<0;
+  var ev={channel:view,kind:'deposit',symbol:null,name:isOpname?'Opname':'Storting',qty:null,price:null,currency:'EUR',fx_rate:1,amount_eur:r2(bedrag),fee_eur:0,tax_eur:0,fee_breakdown:null,meta:{settleAt:now.toISOString(),bruto:r2(bedrag)},scenario:scenarioId};
   var btn=this;btn.disabled=true;btn.textContent='Bezig…';
   try{
     await sbInsert('belegsim_events',[ev]);
     await loadEvents();
     await maybeSnapshot(true);
     renderAll();
-    toast('Storting van '+fmtE(bedrag)+' geregistreerd; direct beschikbaar in de wacht.',true);
+    if(isOpname){toast('Opname van '+fmtE(-bedrag)+' uit de wacht geregistreerd.',true);}
+    else{toast('Storting van '+fmtE(bedrag)+' geregistreerd; direct beschikbaar in de wacht.',true);}
     $('stortBedrag').value='';
-    setMsg('stortMsg','ok','De storting staat direct in de wacht en kan meteen worden ingezet.');
+    setMsg('stortMsg','ok',isOpname?'De opname is van de wacht afgeschreven.':'De storting staat direct in de wacht en kan meteen worden ingezet.');
   }catch(e){setMsg('stortMsg','err','Opslaan mislukt: '+esc(e.message))}
   btn.disabled=false;btn.textContent='Storten op '+CH[view].label;
 });
