@@ -156,6 +156,21 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
   .wrap.intelmode{max-width:1560px}
   #intelWrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
   #intelWrap>.card{margin-bottom:0}
+  #btWrap{max-width:1080px;margin:0 auto}
+  .ilid{font-size:.78rem;color:var(--mut);display:inline-block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ilid.oud{color:#b45309}
+  .grprow{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:#fbfcfe}
+  .grphead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;cursor:pointer;flex-wrap:wrap}
+  .grphead b{font-size:.95rem}
+  .grpstats{font-size:.8rem;color:var(--mut)}
+  .grparr{font-size:.8rem;color:#2563eb;cursor:pointer}
+  .grpstory{font-size:.85rem;color:var(--ink);margin:6px 0 0;max-width:900px}
+  .grpmembers{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+  .grpmem{font-size:.75rem;font-weight:600;background:#eef2ff;color:#3730a3;border-radius:6px;padding:2px 7px;cursor:default}
+  .btrun{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:12px;background:#fbfcfe}
+  .bthead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .btstats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .btcv{margin-top:8px}
   #chatCard{grid-column:2;grid-row:1/3;align-self:stretch;position:sticky;top:14px;max-height:calc(100vh - 28px);display:flex;flex-direction:column;overflow:hidden}
   #chatCard h2{flex-wrap:wrap}
   #chatCard .clog{flex:1 1 auto;max-height:none;min-height:180px}
@@ -213,7 +228,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 7.7 · vr 1 jan 2027</span>
+  <span class="chip" id="verChip">versie 7.8 · vr 1 jan 2027</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
   <span id="userChip" style="display:none"></span>
   <button class="btn ghost" id="logoutBtn" style="display:none">Uitloggen</button>
@@ -222,6 +237,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <nav class="tabs lvl" id="lvl1">
   <button class="tab active" data-lvl="sim" id="lvlSim">Simulatie</button>
   <button class="tab" data-lvl="intel" id="lvlIntel">🧠 Intel</button>
+  <button class="tab" data-lvl="backtest" id="lvlBacktest">📈 Backtest</button>
 </nav>
 <nav class="tabs sub" id="simTabs">
   <button class="tab active" data-view="degiro" id="subD">DEGIRO</button>
@@ -363,13 +379,13 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
       <div class="fld" style="min-width:140px"><label for="ifLand">Land</label><select id="ifLand"><option value="alle">Alle</option></select></div>
       <div class="fld" style="min-width:130px"><label for="ifG6">Groei 6 mnd min. (%)</label><input type="number" id="ifG6" step="1" placeholder="bijv. 0"></div>
       <div class="fld" style="min-width:130px"><label for="ifG1">Groei 1 week min. (%)</label><input type="number" id="ifG1" step="0.5" placeholder="bijv. 0"></div>
-      <div class="fld" style="min-width:140px"><label for="ifSort">Sorteren op</label><select id="ifSort"><option value="g6">Groei 6 mnd</option><option value="g1">Groei 1 week</option><option value="g1y">Groei 1 jaar</option><option value="g5y">Groei 5 jaar</option><option value="g20y">Groei 20 jaar</option><option value="naam">Naam (A-Z)</option><option value="koers">Koers (hoog-laag)</option><option value="mom">Momentum 12m-1m</option><option value="trend">Trend 200d-gem.</option><option value="mr">Mean reversion 5d</option></select></div>
+      <div class="fld" style="min-width:140px"><label for="ifSort">Sorteren op</label><select id="ifSort"><option value="g6">Groei 6 mnd</option><option value="g1">Groei 1 week</option><option value="g1y">Groei 1 jaar</option><option value="g5y">Groei 5 jaar</option><option value="g20y">Groei 20 jaar</option><option value="naam">Naam (A-Z)</option><option value="koers">Koers (hoog-laag)</option><option value="mom">Momentum 12m-1m</option><option value="trend">Trend 200d-gem.</option><option value="mr">Mean reversion 5d</option><option value="grp">Co-movement groep</option><option value="idx">Index-lidmaatschap</option></select></div>
       <button class="btn ghost" id="ifClear">Filter wissen</button>
     </div>
     <div class="itblwrap">
       <table class="itbl">
-        <thead id="intelHead"><tr><th class="c">✓</th><th class="sortable" data-k="naam">Effect<span class="arr"></span></th><th>Soort</th><th>Beurs</th><th class="r sortable" data-k="koers">Slot<span class="arr"></span></th><th class="r sortable" data-k="g1">1 week<span class="arr"></span></th><th class="r sortable" data-k="g6">6 mnd<span class="arr"></span></th><th class="r sortable" data-k="g1y">1 jaar<span class="arr"></span></th><th class="r sortable" data-k="g5y">5 jaar<span class="arr"></span></th><th class="r sortable" data-k="g20y">20 jaar<span class="arr"></span></th><th class="r sortable" data-k="mom" title="Momentum 12m-1m (klassieke strategie)">Mom 12-1<span class="arr"></span></th><th class="r sortable" data-k="trend" title="Koers t.o.v. 200-daags gemiddelde (trendvolging)">Trend 200d<span class="arr"></span></th><th class="r sortable" data-k="mr" title="Mean reversion: 5-daagse z-score (negatief = gedrukt)">MR 5d<span class="arr"></span></th><th class="r" id="thDD" style="display:none"></th><th class="r" id="thDDg" style="display:none"></th><th></th></tr></thead>
-        <tbody id="intelBody"><tr><td colspan="16" class="inote">⏳ Openen…</td></tr></tbody>
+        <thead id="intelHead"><tr><th class="c">✓</th><th class="sortable" data-k="naam">Effect<span class="arr"></span></th><th>Soort</th><th>Beurs</th><th class="sortable" data-k="idx" title="Huidige index-lidmaatschap; oud-leden tonen de index en de datum waarop ze eruit gingen">Index<span class="arr"></span></th><th class="sortable" data-k="grp" title="Co-movement groep: effecten die samen bewegen (1-24)">Groep<span class="arr"></span></th><th class="r sortable" data-k="koers">Slot<span class="arr"></span></th><th class="r sortable" data-k="g1">1 week<span class="arr"></span></th><th class="r sortable" data-k="g6">6 mnd<span class="arr"></span></th><th class="r sortable" data-k="g1y">1 jaar<span class="arr"></span></th><th class="r sortable" data-k="g5y">5 jaar<span class="arr"></span></th><th class="r sortable" data-k="g20y">20 jaar<span class="arr"></span></th><th class="r sortable" data-k="mom" title="Momentum 12m-1m (klassieke strategie)">Mom 12-1<span class="arr"></span></th><th class="r sortable" data-k="trend" title="Koers t.o.v. 200-daags gemiddelde (trendvolging)">Trend 200d<span class="arr"></span></th><th class="r sortable" data-k="mr" title="Mean reversion: 5-daagse z-score (negatief = gedrukt)">MR 5d<span class="arr"></span></th><th class="r" id="thDD" style="display:none"></th><th class="r" id="thDDg" style="display:none"></th><th></th></tr></thead>
+        <tbody id="intelBody"><tr><td colspan="18" class="inote">⏳ Openen…</td></tr></tbody>
       </table>
     </div>
     <p class="inote" id="intelNote"></p>
@@ -391,10 +407,22 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
     <div class="chartwrap" id="chatChartWrap" style="display:none"><canvas id="chatChart" height="360"></canvas><div class="tip" id="chatTip"></div></div>
     <div class="legend" id="chatLegend"></div>
   </div>
+  <div class="card" id="groupsCard">
+    <h2>🧩 Co-movement groepen <span class="hint">24 groepen effecten die samen bewegen · klik op ▼ voor de leden · gebaseerd op geresidualiseerde dagrendementen over 3 jaar</span></h2>
+    <div id="grpList"><p class="inote">⏳ Groepen laden…</p></div>
+  </div>
+</div>
+
+<div id="btWrap" style="display:none">
+  <div class="card">
+    <h2>📈 Backtest-lab <span class="hint">strategieën losgelaten op 20 jaar beursgeschiedenis (inclusief oud-leden van de S&amp;P 500: geen survivorship-bias)</span></h2>
+    <p class="inote" id="btNote"></p>
+    <div id="btList"><p class="inote">⏳ Backtests laden…</p></div>
+  </div>
 </div>
 
 <footer>
-  <span class="chip">versie 7.7 · vr 1 jan 2027</span><br>
+  <span class="chip">versie 7.8 · vr 1 jan 2027</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -405,6 +433,9 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
       <tr><td><b>Scenario's</b></td><td>Elk scenario is een volledig gescheiden administratie (stortingen, posities, transacties, grafiek). Wanneer je een nieuw scenario aanmaakt, begin je met een lege portefeuille; je kunt altijd heen en weer wisselen. De 6-uurlijkse server-snapshot werkt alle scenario's bij.</td></tr>
       <tr><td><b>Accounts</b></td><td>Elke speler heeft een eigen account met eigen scenario's, portefeuilles en transacties; je kunt niet in andermans omgeving kijken of wijzigen. Nieuw account: vul je emailadres in en kies zelf een wachtwoord (minimaal 6 tekens); je bent daarna direct ingelogd. Wachtwoord kwijt? Vraag de beheerder (Jeroen) om een reset. Na het inloggen blijft een cookie een jaar geldig, zodat je normaal niet opnieuw hoeft in te loggen.</td></tr>
       <tr><td><b>Intel</b></td><td>De Intel-tab bevat de hoofdfondsen van AEX, AMX, BEL 20, CAC 40, FTSE 100, FTSE 250 en de volledige S&P 500 (samen ca. 970 effecten), plus vijf beursindexen (AEX, DAX, S&P 500, Nasdaq, Dow Jones). De database bewaart per effect de dagelijkse slotkoers tot 20 jaar terug (bron: Yahoo Finance; ook split- en dividendgecorrigeerde koersen, zodat groeipercentages en later Data Science-onderzoek kloppen). De geschiedenis is één keer binnengehaald en wordt daarna elke ochtend automatisch aangevuld. Met "Tijdreis naar" kies je een datum en zie je de koers op die dag plus de groei sindsdien. De spreidingsgrafiek zet de 6-maandsgroei af tegen de weekgroei; beursindexen staan altijd als groene stippen. Via "Vraag aan Intel" voer je een gesprek in gewone taal: Intel onthoudt de eerdere vragen en antwoorden van dit gesprek (knop "Nieuw gesprek" om opnieuw te beginnen) en het antwoord verschijnt als tekst of als grafiek. Intel beantwoordt uitsluitend vragen over de beleggingsmarkt en over je eigen beleggings-simulatie (portefeuille, transacties, scenario's); andere vragen krijgen een waarschuwing. Per gebruiker geldt een dagelijkse limiet aan chat-tokens (in te stellen door de beheerder). De Intel-tab zelf staat buiten de scenario's (marktgegevens voor iedereen gelijk), maar de chat kent wél jouw eigen portefeuilles, transacties en scenario's en kan daar vragen over beantwoorden; alleen jij ziet die gegevens. Het blijft oefenen met monopoliegeld, geen beleggingsadvies.</td></tr>
+      <tr><td><b>Co-movement groepen</b></td><td>Op basis van 3 jaar geresidualiseerde (S&amp;P 500-effect verwijderd) en winsoriseerde dagrendementen zijn alle effecten via hiërarchische clustering verdeeld over 24 co-movement groepen: effecten die samen stijgen en dalen. Onderaan de Intel-pagina staat per groep de naam, een korte toelichting en correlatie-eigenschappen; klik op ▼ om de leden te zien. In de tabel toont de kolom "Groep" per effect zijn groep (1-24).</td></tr>
+      <tr><td><b>Survivorship</b></td><td>Om survivorship-bias te voorkomen bevat de tabel ook de 348 aandelen die de afgelopen 20 jaar wél in de S&amp;P 500 zaten maar er inmiddels uit zijn verwijderd (overnames, faillissementen, degradaties). De kolom "Index" toont het huidige lidmaatschap; oud-leden tonen de index met een pijltje (→). Hun historische dagkoersen worden op dezelfde manier binnengehaald, zodat backtests en analyses het échte verleden zien, niet alleen de overlevers.</td></tr>
+      <tr><td><b>Backtest</b></td><td>Op de Backtest-tab verschijnen opgeslagen strategie-runs over de 20-jaar historie (inclusief de oud-leden). Per run: strategie, herbezoekfrequentie (dag/week/maand), periode, totaal rendement, CAGR, Sharpe, maximale daling, benchmark en aantal transacties, plus een uitklapbare equity-curve. Nieuwe runs vraag je in de chat; de engine (LLM met Python) slaat de resultaten in de database op.</td></tr>
     </table>
   </details>
 </footer>
@@ -1472,7 +1503,7 @@ function intelInitSel(){
 }
 function intelCacheLoad(){
   try{
-    var c=JSON.parse(localStorage.getItem('belegsim.intel.cache10')||'null');
+    var c=JSON.parse(localStorage.getItem('belegsim.intel.cache11')||'null');
     if(c&&Array.isArray(c.rows)){
       INTEL.rows=c.rows;INTEL.rowsAt=c.at||0;INTEL.byS={};
       INTEL.rows.forEach(function(r){INTEL.byS[r.s]=r});
@@ -1484,6 +1515,13 @@ function iPct0(v){return (v>=0?'+':'')+v.toFixed(1).replace('.',',')+'%'}
 function iZ(v){if(v==null||!isFinite(v))return '—';return (v>=0?'+':'')+v.toFixed(2).replace('.',',')}
 function iPrice(r){if(!r||r.last_c==null||!isFinite(r.last_c))return '—';return (r.currency||'')+' '+r.last_c.toFixed(2).replace('.',',')}
 function iEx(r){if(!r||!r.exchange)return '—';return EXLBL[exGroup(r.exchange)]||r.exchange}
+var IDXLBL={SP500:'S&P 500',FTSE100:'FTSE 100',FTSE250:'FTSE 250',CAC40:'CAC 40',AEX:'AEX',AMX:'AMX',BEL20:'BEL 20'};
+function iIdxCell(r){
+  if(r.index_lid){var ps=(r.index_lid||'').split(',').map(function(x){return IDXLBL[x.trim()]||x.trim()}).join(', ');return '<span class="ilid">'+esc(ps)+'</span>'}
+  var h=r.index_hist&&r.index_hist[0];
+  if(h)return '<span class="ilid oud" title="Voormalig lid van de '+esc(h.index||'')+'; verwijderd op '+esc(String(h.removed||'').slice(0,10))+'">'+esc((h.index||'')+' →')+'</span>';
+  return '<span class="ilid">—</span>';
+}
 function iCls(v){return (v!=null&&isFinite(v))?(v>=0?'iup':'idn'):''}
 function iTime(ms){var d=new Date(ms);function p(n){return (n<10?'0':'')+n}return p(d.getHours())+':'+p(d.getMinutes())}
 function intelFiltered(){
@@ -1502,6 +1540,8 @@ function intelFiltered(){
     function gt(x,y){var NV=asc?1e12:-1e12;return ((y!=null&&isFinite(y)?y:NV)-(x!=null&&isFinite(x)?x:NV))}
     var r;
     if(k==='naam'){r=(a.name<b.name?-1:(a.name>b.name?1:0));return asc?r:-r}
+    if(k==='idx'){var ax=a.index_lid||((a.index_hist&&a.index_hist[0])?a.index_hist[0].index:'' ),bx=b.index_lid||((b.index_hist&&b.index_hist[0])?b.index_hist[0].index:'');r=(ax<bx?-1:(ax>bx?1:0));return asc?-r:r}
+    if(k==='grp'){r=gt(a.grp,b.grp);return asc?-r:r}
     if(k==='koers')r=gt(a.last_c,b.last_c);
     else if(k==='g1')r=gt(a.g1w,b.g1w);
     else if(k==='g1y')r=gt(a.g1y,b.g1y);
@@ -1566,6 +1606,8 @@ function renderIntelTable(){
       +'<td><b>'+esc(r.name)+'</b><br><span class="isym">'+esc(r.s)+'</span></td>'
       +'<td class="iex">'+(r.typ==='i'?'index':(r.typ==='e'?'fonds':'aandeel'))+'</td>'
       +'<td class="iex">'+esc(iEx(r))+'</td>'
+      +'<td class="iex">'+iIdxCell(r)+'</td>'
+      +'<td class="iex">'+(r.grp!=null?'<span class="ilid" title="'+esc(r.grp_naam||'')+'">'+r.grp+'</span>':'<span class="ilid">—</span>')+'</td>'
       +'<td class="num">'+esc(iPrice(r))+(r.last_d?'<br><span class="isym">'+esc(String(r.last_d).slice(0,10))+'</span>':'')+'</td>'
       +'<td class="num '+iCls(r.g1w)+'">'+iPct(r.g1w)+'</td>'
       +'<td class="num '+iCls(r.g6m)+'">'+iPct(r.g6m)+'</td>'
@@ -1583,8 +1625,8 @@ function renderIntelTable(){
     }
     h+='<td><a class="iylink" href="https://finance.yahoo.com/quote/'+encodeURIComponent(r.s)+'" target="_blank" rel="noopener" title="Yahoo Finance-pagina">🔗</a></td></tr>';
   });
-  if(!(INTEL.viewRows||[]).length)h='<tr><td colspan="13" class="inote">Geen effecten gevonden bij deze filters.</td></tr>';
-  if(INTEL.busy)h='<tr><td colspan="13" class="inote">⏳ Dagkoersen laden uit de database…</td></tr>'+h;
+  if(!(INTEL.viewRows||[]).length)h='<tr><td colspan="15" class="inote">Geen effecten gevonden bij deze filters.</td></tr>';
+  if(INTEL.busy)h='<tr><td colspan="15" class="inote">⏳ Dagkoersen laden uit de database…</td></tr>'+h;
   $('intelBody').innerHTML=h;
 }
 function drawIntelChart(){
@@ -1684,17 +1726,17 @@ async function loadIntel(force){
   try{
     var raw=[],off=0;
     for(var g=0;g<8;g++){
-      var part=await sbGet('belegsim_growth','select=symbol,name,country,currency,exchange,indices,sector,typ,last_d,last_c,last_a,g1w,g6m,g1y,g5y,g20y,mom12_1,trend200,mr5&order=symbol.asc&limit=1000&offset='+off);
+      var part=await sbGet('belegsim_growth','select=symbol,name,country,currency,exchange,indices,sector,typ,last_d,last_c,last_a,g1w,g6m,g1y,g5y,g20y,mom12_1,trend200,mr5,index_lid,index_hist,grp,grp_naam&order=symbol.asc&limit=1000&offset='+off);
       raw=raw.concat(part||[]);
       if(!part||part.length<1000)break;
       off+=part.length;
     }
-    INTEL.rows=raw.map(function(r){return {s:r.symbol,name:r.name||r.symbol,country:r.country||'',currency:r.currency||'',exchange:r.exchange||'',indices:r.indices||[],sector:r.sector||'',typ:(r.typ==='i'||r.typ==='index')?'i':((r.typ==='e'||r.typ==='fund'||r.typ==='etf')?'e':'a'),last_d:r.last_d,last_c:r.last_c,last_a:r.last_a,g1w:r.g1w,g6m:r.g6m,g1y:r.g1y,g5y:r.g5y,g20y:r.g20y,mom12_1:(r.mom12_1!=null?Number(r.mom12_1):null),trend200:(r.trend200!=null?Number(r.trend200):null),mr5:(r.mr5!=null?Number(r.mr5):null)}});
+    INTEL.rows=raw.map(function(r){return {s:r.symbol,name:r.name||r.symbol,country:r.country||'',currency:r.currency||'',exchange:r.exchange||'',indices:r.indices||[],sector:r.sector||'',typ:(r.typ==='i'||r.typ==='index')?'i':((r.typ==='e'||r.typ==='fund'||r.typ==='etf')?'e':'a'),last_d:r.last_d,last_c:r.last_c,last_a:r.last_a,g1w:r.g1w,g6m:r.g6m,g1y:r.g1y,g5y:r.g5y,g20y:r.g20y,mom12_1:(r.mom12_1!=null?Number(r.mom12_1):null),trend200:(r.trend200!=null?Number(r.trend200):null),mr5:(r.mr5!=null?Number(r.mr5):null),index_lid:(r.index_lid||''),index_hist:(r.index_hist||[]),grp:(r.grp!=null?Number(r.grp):null),grp_naam:(r.grp_naam||'')}});
     INTEL.rowsAt=Date.now();
     INTEL.byS={};INTEL.rows.forEach(function(r){INTEL.byS[r.s]=r});
     if(!INTEL.sel){INTEL.sel={};INTEL.rows.forEach(function(r){INTEL.sel[r.s]=1});intelSaveSel()}
     intelFillFilterOptions();
-    try{localStorage.setItem('belegsim.intel.cache10',JSON.stringify({rows:INTEL.rows,at:INTEL.rowsAt}))}catch(e){}
+    try{localStorage.setItem('belegsim.intel.cache11',JSON.stringify({rows:INTEL.rows,at:INTEL.rowsAt}))}catch(e){}
   }catch(e){INTEL.note='Kon de gegevens niet laden: '+(e&&e.message?e.message:e)}
   INTEL.busy=false;renderIntel();
   if(INTEL.dd)loadCloseOn(INTEL.dd);
@@ -1791,7 +1833,7 @@ function chatEnsureSelVisible(f){
 }
 function chatApplySelect(ch){
   var f=INTEL.f;
-  var idxs={},lnd={},sorts={g6:1,g1:1,g1y:1,g5y:1,g20y:1,naam:1,koers:1,mom:1,trend:1,mr:1};
+  var idxs={},lnd={},sorts={g6:1,g1:1,g1y:1,g5y:1,g20y:1,naam:1,koers:1,mom:1,trend:1,mr:1,grp:1,idx:1};
   INTEL.rows.forEach(function(r){(r.indices||[]).forEach(function(i){idxs[i]=1});if(r.country)lnd[r.country]=1});
   f.q=String(ch.q||'');
   f.type=(ch.soort==='a'||ch.soort==='e'||ch.soort==='i')?ch.soort:'alle';
@@ -1916,17 +1958,124 @@ function chatDraw(series,isReturn){
 }
 function intelSetLevel(l){
   INTEL.lvl=l;
-  var a=$('lvlSim'),b=$('lvlIntel');
+  var a=$('lvlSim'),b=$('lvlIntel'),c=$('lvlBacktest');
   if(a)a.classList.toggle('active',l==='sim');
   if(b)b.classList.toggle('active',l==='intel');
-  var st=$('simTabs'),sw=$('simWrap'),iw=$('intelWrap');
+  if(c)c.classList.toggle('active',l==='backtest');
+  var st=$('simTabs'),sw=$('simWrap'),iw=$('intelWrap'),bw=$('btWrap');
   if(st)st.style.display=l==='sim'?'':'none';
   if(sw)sw.style.display=l==='sim'?'':'none';
   if(iw)iw.style.display=l==='intel'?'':'none';
+  if(bw)bw.style.display=l==='backtest'?'':'none';
   var wp=document.querySelector('.wrap');
   if(wp)wp.classList.toggle('intelmode',l==='intel');
-  if(l==='intel')loadIntel(false);
+  if(l==='intel'){loadIntel(false);loadGroups();}
+  if(l==='backtest')loadBacktests();
   renderAll();
+}
+
+/* ================= CO-MOVEMENT GROEPEN ================= */
+var GRP={meta:null,open:{}};
+async function loadGroups(){
+  if(GRP.meta){renderGroups();return}
+  try{GRP.meta=await sbGet('belegsim_group_meta','select=grp,name,story,n_members,gem_corr,max_corr,sig_leadlag&order=grp.asc')}catch(e){GRP.meta=null}
+  if(!GRP.meta){var el=$('grpList');if(el)el.innerHTML='<p class="inote">Groepsinformatie is nu niet beschikbaar; ververs de pagina.</p>';return}
+  renderGroups();
+}
+function renderGroups(){
+  var el=$('grpList');if(!el)return;
+  var meta=GRP.meta;
+  if(!meta||!meta.length){el.innerHTML='<p class="inote">Geen groepsinformatie gevonden.</p>';return}
+  var byGrp={};(INTEL.rows||[]).forEach(function(r){if(r.grp!=null&&r.grp>0){(byGrp[r.grp]=byGrp[r.grp]||[]).push(r)}});
+  var h='';
+  meta.forEach(function(g){
+    var open=!!GRP.open[g.grp];
+    var leden=(byGrp[g.grp]||[]).sort(function(a,b){return a.s<b.s?-1:1});
+    h+='<div class="grprow">'
+      +'<div class="grphead" data-grp="'+g.grp+'"><b>'+esc(g.grp+'. '+g.name)+'</b>'
+      +'<span class="grpstats">'+(g.n_members||leden.length)+' effecten · gem. correlatie '+(g.gem_corr!=null?Number(g.gem_corr).toFixed(2).replace('.',','):'—')+(g.sig_leadlag?' · '+g.sig_leadlag+' sign. lead-lag':'')+' <span class="grparr">'+(open?'▲':'▼')+'</span></span></div>'
+      +'<p class="grpstory">'+esc(g.story||'')+'</p>';
+    if(open){
+      h+='<div class="grpmembers">'+(leden.length?leden.map(function(r){return '<span class="grpmem" title="'+esc(r.name)+'">'+esc(r.s)+'</span>'}).join(''):'<span class="inote">geen leden in de huidige tabel</span>')+'</div>';
+    }
+    h+='</div>';
+  });
+  el.innerHTML=h;
+}
+(function(){
+  var gl=$('grpList');
+  if(gl)gl.addEventListener('click',function(e){
+    var hd=e&&e.target?e.target.closest?e.target.closest('.grphead'):null:null;
+    if(!hd)return;
+    var g=Number(hd.getAttribute('data-grp'));
+    if(!g)return;
+    GRP.open[g]=!GRP.open[g];
+    renderGroups();
+  });
+})();
+
+/* ================= BACKTEST-LAB ================= */
+var BT={runs:null};
+(function(){
+  var bl=$('btList');
+  if(bl)bl.addEventListener('click',function(e){
+    var b=e&&e.target?e.target.closest?e.target.closest('.bttoggle'):null:null;
+    if(!b)return;
+    btShowCurve(Number(b.getAttribute('data-id')));
+  });
+})();
+var BT_STRAT={mom12_1:'Cross-sectioneel momentum 12m-1m',trend200:'Trendvolging (200-daags gem.)',mr5:'Mean reversion (5-daagse z-score)',buyhold:'Kopen & vasthouden (controle)'};
+var BT_FREQ={dag:'dagelijks',week:'wekelijks',maand:'maandelijks'};
+async function loadBacktests(){
+  var el=$('btList');if(!el)return;
+  try{BT.runs=await sbGet('belegsim_backtests','select=id,label,strategy,freq,start_date,end_date,universe,n_trades,total_return,cagr,sharpe,max_dd,benchmark_return,created_at&order=id.desc')}catch(e){BT.runs=null}
+  renderBacktests();
+}
+function btPct(v){return (v==null||!isFinite(Number(v)))?'—':((Number(v)>=0?'+':'')+Number(v).toFixed(1).replace('.',',')+'%')}
+function renderBacktests(){
+  var el=$('btList');if(!el)return;
+  if(!BT.runs){el.innerHTML='<p class="inote">Backtests zijn nu niet beschikbaar; ververs de pagina.</p>';return}
+  if(!BT.runs.length){el.innerHTML='<p class="inote">Nog geen backtest-runs opgeslagen. Vraag in de chat (bijv. "draai momentum-strategie vanaf 14-03-2012 voor 1 jaar") om een run te laten berekenen en opslaan; hier verschijnt hij daarna.</p>';return}
+  var h='';
+  BT.runs.forEach(function(r,i){
+    var st=BT_STRAT[r.strategy]||r.strategy;
+    h+='<div class="btrun" id="btr'+r.id+'">'
+      +'<div class="bthead"><b>'+esc(r.label||('Run '+r.id))+'</b><span class="hint">'+esc(st)+' · '+esc(BT_FREQ[r.freq]||r.freq||'')+' · '+esc(String(r.start_date).slice(0,10))+' t/m '+esc(String(r.end_date).slice(0,10))+'</span></div>'
+      +'<div class="btstats">'
+      +'<span class="chip">rendement '+btPct(r.total_return)+'</span>'
+      +'<span class="chip">CAGR '+btPct(r.cagr)+'</span>'
+      +'<span class="chip">Sharpe '+((r.sharpe!=null&&isFinite(Number(r.sharpe)))?Number(r.sharpe).toFixed(2).replace('.',','):'—')+'</span>'
+      +'<span class="chip">max daling '+btPct(r.max_dd)+'</span>'
+      +'<span class="chip">benchmark '+btPct(r.benchmark_return)+'</span>'
+      +'<span class="chip">'+(r.n_trades!=null?r.n_trades:'—')+' transacties</span>'
+      +'</div>'
+      +'<div class="chartwrap btcv" id="btcv'+r.id+'" style="display:none"><canvas id="btc'+r.id+'" height="260"></canvas></div>'
+      +'<button class="btn ghost bttoggle" data-id="'+r.id+'">📉 Equity-curve tonen</button>'
+      +'</div>';
+  });
+  el.innerHTML=h;
+}
+async function btShowCurve(id){
+  var wrap=$('btcv'+id);if(!wrap)return;
+  if(wrap.style.display==='none'){
+    wrap.style.display='';
+    var run=(BT.runs||[]).filter(function(r){return r.id===id})[0];
+    var cv=$('btc'+id);
+    var eq=null;
+    try{var full=await sbGet('belegsim_backtests','select=equity&id=eq.'+id);eq=(full&&full[0]&&full[0].equity)||null}catch(e){eq=null}
+    if(!eq||!eq.length){if(cv)cv.getContext('2d').fillText('geen curve',10,20);return}
+    var W=Math.max(320,(wrap.clientWidth)||900),H=260,dpr=1;try{dpr=window.devicePixelRatio||1}catch(e){}
+    if(cv){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';
+    var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    var vs=eq.map(function(p){return Number(p.v)});var mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
+    ctx.strokeStyle='#2563eb';ctx.lineWidth=2;ctx.beginPath();
+    eq.forEach(function(p,i){var x=i*(W-20)/Math.max(1,eq.length-1)+10;var y=H-10-(Number(p.v)-mn)*((H-20)/((mx-mn)||1));if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
+    ctx.stroke();}
+    var btn=document.querySelector('.bttoggle[data-id="'+id+'"]');if(btn)btn.textContent='📈 Equity-curve verbergen';
+  }else{
+    wrap.style.display='none';
+    var btn2=document.querySelector('.bttoggle[data-id="'+id+'"]');if(btn2)btn2.textContent='📉 Equity-curve tonen';
+  }
 }
 
 function intelRowFor(sym){
@@ -2059,6 +2208,7 @@ function simSetView(v){
 }
 $('lvlSim').addEventListener('click',function(){intelSetLevel('sim')});
 $('lvlIntel').addEventListener('click',function(){intelSetLevel('intel')});
+$('lvlBacktest').addEventListener('click',function(){intelSetLevel('backtest')});
 $('subD').addEventListener('click',function(){simSetView('degiro')});
 $('subI').addEventListener('click',function(){simSetView('ibkr')});
 $('subT').addEventListener('click',function(){simSetView('totaal')});
