@@ -157,6 +157,8 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
   #intelWrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
   #intelWrap>.card{margin-bottom:0}
   #btWrap{max-width:1080px;margin:0 auto}
+  .btstory{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;margin:8px 0;max-height:420px;overflow:auto}
+  .btep{margin:0 0 10px 0;line-height:1.55}
   .ilid{font-size:.78rem;color:var(--mut);display:inline-block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ilid.oud{color:#b45309}
   .grprow{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:#fbfcfe}
@@ -228,7 +230,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 <header class="top">
   <h1>📈 Beleggingssimulator</h1>
   <span class="badge">MONOPOLIEGELD</span>
-  <span class="chip" id="verChip">versie 7.8 · vr 1 jan 2027</span>
+  <span class="chip" id="verChip">versie 7.9 · za 2 jan 2027</span>
   <span class="sub">Oefenen op DEGIRO &amp; IBKR zonder echt geld</span>
   <span id="userChip" style="display:none"></span>
   <button class="btn ghost" id="logoutBtn" style="display:none">Uitloggen</button>
@@ -422,7 +424,7 @@ tr.iflash,tr.iflash td{background:#fef3c7 !important}
 </div>
 
 <footer>
-  <span class="chip">versie 7.8 · vr 1 jan 2027</span><br>
+  <span class="chip">versie 7.9 · za 2 jan 2027</span><br>
   Simulatie met monopoliegeld: geen echt geld, geen beleggingsadvies. Koersen: Yahoo Finance, ca. 15 minuten vertraagd. Een server-taak maakt elke 6 uur een snapshot met actuele koersen (voor alle scenario's), zodat de grafiek ook vult als je de pagina even niet opent.
   <details>
     <summary>Kostenmodel &amp; vereenvoudigingen</summary>
@@ -2020,15 +2022,18 @@ var BT={runs:null};
   var bl=$('btList');
   if(bl)bl.addEventListener('click',function(e){
     var b=e&&e.target?e.target.closest?e.target.closest('.bttoggle'):null:null;
-    if(!b)return;
-    btShowCurve(Number(b.getAttribute('data-id')));
+    if(b){btShowCurve(Number(b.getAttribute('data-id')));return}
+    var s=e&&e.target?e.target.closest?e.target.closest('.btstory'):null:null;
+    if(s){btShowStory(Number(s.getAttribute('data-id')));return}
+    var m=e&&e.target?e.target.closest?e.target.closest('.btmore'):null:null;
+    if(m){btMoreStory(Number(m.getAttribute('data-id')));}
   });
 })();
 var BT_STRAT={mom12_1:'Cross-sectioneel momentum 12m-1m',trend200:'Trendvolging (200-daags gem.)',mr5:'Mean reversion (5-daagse z-score)',buyhold:'Kopen & vasthouden (controle)'};
 var BT_FREQ={dag:'dagelijks',week:'wekelijks',maand:'maandelijks'};
 async function loadBacktests(){
   var el=$('btList');if(!el)return;
-  try{BT.runs=await sbGet('belegsim_backtests','select=id,label,strategy,freq,start_date,end_date,universe,n_trades,total_return,cagr,sharpe,max_dd,benchmark_return,created_at&order=id.desc')}catch(e){BT.runs=null}
+  try{BT.runs=await sbGet('belegsim_backtests','select=id,label,strategy,freq,start_date,end_date,universe,n_trades,total_return,cagr,sharpe,max_dd,benchmark_return,cost_model,created_at&order=strategy.asc,start_date.desc,cost_model.asc.nullslast,id.desc')}catch(e){BT.runs=null}
   renderBacktests();
 }
 function btPct(v){return (v==null||!isFinite(Number(v)))?'—':((Number(v)>=0?'+':'')+Number(v).toFixed(1).replace('.',',')+'%')}
@@ -2048,9 +2053,12 @@ function renderBacktests(){
       +'<span class="chip">max daling '+btPct(r.max_dd)+'</span>'
       +'<span class="chip">benchmark '+btPct(r.benchmark_return)+'</span>'
       +'<span class="chip">'+(r.n_trades!=null?r.n_trades:'—')+' transacties</span>'
+      +'<span class="chip">kosten: '+(r.cost_model==='degiro'?'DEGIRO':(r.cost_model==='ibkr'?'IBKR':(r.cost_model==='basis'?'geen (vergelijking)':'0,1% ombouw')))+'</span>'
       +'</div>'
       +'<div class="chartwrap btcv" id="btcv'+r.id+'" style="display:none"><canvas id="btc'+r.id+'" height="260"></canvas></div>'
-      +'<button class="btn ghost bttoggle" data-id="'+r.id+'">📉 Equity-curve tonen</button>'
+      +'<div class="btstory" id="bts'+r.id+'" style="display:none"></div>'
+      +'<button class="btn ghost bttoggle" data-id="'+r.id+'">📉 Equity-curve tonen</button> '
+      +'<button class="btn ghost btstory" data-id="'+r.id+'">📖 Verhaal van deze run</button>'
       +'</div>';
   });
   el.innerHTML=h;
@@ -2077,6 +2085,45 @@ async function btShowCurve(id){
     var btn2=document.querySelector('.bttoggle[data-id="'+id+'"]');if(btn2)btn2.textContent='📉 Equity-curve tonen';
   }
 }
+var BT_STORY={};
+async function btShowStory(id){
+  var el=$('bts'+id);if(!el)return;
+  if(el.style.display==='none'){
+    el.style.display='';BT_STORY[id]={off:0,rows:[],done:false};
+    el.innerHTML='<p class="inote">⏳ Transactieverslag laden…</p>';
+    await btMoreStory(id);
+    var btn=document.querySelector('.btstory[data-id="'+id+'"]');if(btn)btn.textContent='📖 Verhaal verbergen';
+  }else{
+    el.style.display='none';
+    var btn2=document.querySelector('.btstory[data-id="'+id+'"]');if(btn2)btn2.textContent='📖 Verhaal van deze run';
+  }
+}
+async function btMoreStory(id){
+  var st=BT_STORY[id];if(!st)return;
+  var rows=null;
+  try{rows=await sbGet('belegsim_run_trades','select=d,kind,symbol,name,reden,score,eq_na&run_id=eq.'+id+'&order=id.asc&limit=250&offset='+st.off)}catch(e){rows=null}
+  if(!rows||!rows.length){st.done=true}else{
+    st.rows=st.rows.concat(rows);st.off+=rows.length;
+    if(rows.length<250)st.done=true;
+  }
+  renderStory(id);
+}
+function renderStory(id){
+  var el=$('bts'+id);if(!el)return;var st=BT_STORY[id];if(!st)return;
+  var h='',lastD='';
+  st.rows.forEach(function(t){
+    var d=String(t.d).slice(0,10);
+    if(d!==lastD){if(lastD)h+='</p>';h+='<p class="btep"><b>'+d+'</b> · portefeuille '+esc(fmtEq(t.eq_na))+'<br>';lastD=d}
+    h+=(t.kind==='koop'?'🟢 kocht ':'🔴 verkocht ')+'<b>'+esc(t.name||t.symbol)+'</b> ('+esc(t.symbol)+')'
+      +(t.score!=null&&isFinite(Number(t.score))?' · score '+Number(t.score).toFixed(2).replace('.',','):'')
+      +' — '+esc(t.reden||'')+'<br>';
+  });
+  if(lastD)h+='</p>';
+  if(!st.rows.length)h='<p class="inote">Geen transactieverslag voor deze run (oudere run zonder verhaal-log).</p>';
+  if(!st.done)h+='<button class="btn ghost btmore" data-id="'+id+'">Meer transacties laden…</button>';
+  el.innerHTML=h;
+}
+function fmtEq(v){return (v==null||!isFinite(Number(v)))?'—':'€ '+Number(v).toLocaleString('nl-NL',{maximumFractionDigits:0})}
 
 function intelRowFor(sym){
   var idx=-1;(INTEL.viewRows||[]).forEach(function(r,i){if(r.s===sym)idx=i});
